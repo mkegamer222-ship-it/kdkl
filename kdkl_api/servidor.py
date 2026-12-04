@@ -38,9 +38,13 @@ ROTAS_PUBLICAS = [
     ("GET", "/api/v1/search?q=termo", "busca publica"),
     ("GET", "/api/v1/resolve/{identifier}", "resolve TMDB/IMDb para a identidade canonica"),
     ("GET", "/api/v1/content/{identifier}", "metadados publicos por TMDB ou IMDb"),
-    ("GET", "/api/v1/embed/{identifier}", "gera URL e snippet iframe"),
+    ("GET", "/api/v1/embed/movie/{tmdb_id}", "gera embed para um filme"),
+    ("GET", "/api/v1/embed/series/{tmdb_id}?season=1&episode=1", "gera embed para um episódio"),
+    ("GET", "/api/v1/embed/{identifier}", "rota compatível para IDs TMDB/IMDb"),
     ("GET", "/api/v1/playback/{identifier}", "fontes; requer token emitido dentro do iframe"),
-    ("GET", "/embed/{identifier}", "player proprio; exige Sec-Fetch-Dest: iframe"),
+    ("GET", "/embed/movie/{tmdb_id}", "player de filme; exige iframe"),
+    ("GET", "/embed/series/{tmdb_id}?season=1&episode=1", "player de série; exige iframe"),
+    ("GET", "/embed/{identifier}", "rota compatível do player; exige iframe"),
 ]
 
 ROTAS = [
@@ -258,9 +262,20 @@ class Manipulador(BaseHTTPRequestHandler):
             })
             return
         if isinstance(exc, ProvedorIndisponivel):
+            detalhe = str(getattr(exc, "detalhe", "") or "")
+            requer_metadados = "configure tmdb_api_key" in detalhe.lower() or "tmdb_bearer" in detalhe.lower()
+            proxima_acao = (
+                "Configure TMDB_API_KEY ou TMDB_BEARER, ou sincronize os vínculos para buscar fontes alternativas."
+                if requer_metadados
+                else "Verifique a disponibilidade das fontes configuradas e tente novamente."
+            )
+            if detalhe:
+                self.log_error("playback sem fontes (%s): %s", request_id, detalhe[:1200])
             self._responder(503, {
                 "erro": "servico_indisponivel",
                 "mensagem": "as fontes de reprodução estão temporariamente indisponíveis; tente novamente mais tarde",
+                "diagnostico": "metadados_necessarios" if requer_metadados else "fontes_indisponiveis",
+                "proxima_acao": proxima_acao,
                 "requisicao_id": request_id,
             })
             return
@@ -439,9 +454,9 @@ class Manipulador(BaseHTTPRequestHandler):
                         "limite de requisições públicas excedido",
                         detalhe=str(limite.retry_after),
                     )
-                identificador = urllib.parse.unquote(caminho[len("/embed/"):])
+                identificador, consulta_player = self._rota_embed(caminho, consulta)
                 pagina, csp = self.public_api.renderizar_player(
-                    identificador, query=consulta, headers=self.headers,
+                    identificador, query=consulta_player, headers=self.headers,
                 )
                 self._responder_html(200, pagina, csp)
                 return
@@ -525,6 +540,21 @@ class Manipulador(BaseHTTPRequestHandler):
             else:
                 self._erro(exc)
 
+    @staticmethod
+    def _rota_embed(caminho: str, consulta: dict[str, str]) -> tuple[str, dict[str, str]]:
+        """Aceita as rotas curtas e mantém compatibilidade com /embed/{id}."""
+        restante = caminho[len("/embed/"):]
+        segmentos = restante.split("/")
+        if len(segmentos) == 2 and segmentos[0] in {"movie", "series"}:
+            tipo = "movie" if segmentos[0] == "movie" else "tv"
+            parametros = dict(consulta)
+            tipo_informado = parametros.get("type") or parametros.get("tipo")
+            if tipo_informado and normalizar_tipo(tipo_informado) != tipo:
+                raise ErroValidacao("o tipo da rota não corresponde ao parâmetro type")
+            parametros["type"] = tipo
+            return urllib.parse.unquote(segmentos[1]), parametros
+        return urllib.parse.unquote(restante), dict(consulta)
+
     def _ip_cliente(self) -> str:
         endereco = str(self.client_address[0] if self.client_address else "desconhecido")
         if not self.registro.config.trust_proxy:
@@ -544,6 +574,21 @@ class Manipulador(BaseHTTPRequestHandler):
                 tipo=tipo,
                 limite=self._inteiro(q.get("limit") or q.get("limite"), "limit", minimo=1, maximo=50) or 20,
             )
+
+        prefixo_embed = "/api/v1/embed/"
+        if caminho.startswith(prefixo_embed):
+            segmentos_embed = caminho[len(prefixo_embed):].split("/")
+            if len(segmentos_embed) == 2 and segmentos_embed[0] in {"movie", "series"}:
+                tipo_embed = "movie" if segmentos_embed[0] == "movie" else "tv"
+                if tipo and normalizar_tipo(tipo) != tipo_embed:
+                    raise ErroValidacao("o tipo da rota não corresponde ao parâmetro type")
+                return 200, self.public_api.criar_embed(
+                    urllib.parse.unquote(segmentos_embed[1]),
+                    tipo=tipo_embed,
+                    temporada=self._inteiro(q.get("season") or q.get("temporada"), "season", minimo=0, maximo=100),
+                    episodio=self._inteiro(q.get("episode") or q.get("episodio"), "episode", minimo=1, maximo=1000),
+                    headers=self.headers,
+                )
 
         prefixo = "/api/v1/"
         caminho_relativo = caminho[len(prefixo):]

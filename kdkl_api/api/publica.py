@@ -13,7 +13,7 @@ import re
 import secrets
 import time
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 from .. import __version__
 from ..erros import (
@@ -227,14 +227,18 @@ class APIPublica:
         media = self._resolver(identifier, tipo)
         temporada, episodio = self._validar_episodio(media.tipo, temporada, episodio)
         base_url = self._base_url(headers)
-        path_id = quote(media.canonico, safe="")
+        caminho = (
+            f"/embed/movie/{media.tmdb_id}"
+            if media.tipo == "movie"
+            else f"/embed/series/{media.tmdb_id}"
+        )
         query: list[tuple[str, str]] = []
         if temporada is not None:
             query.append(("season", str(temporada)))
         if episodio is not None:
             query.append(("episode", str(episodio)))
         suffix = "?" + "&".join(f"{key}={value}" for key, value in query) if query else ""
-        embed_url = f"{base_url}/embed/{path_id}{suffix}"
+        embed_url = f"{base_url}{caminho}{suffix}"
         iframe = (
             f'<iframe src="{html.escape(embed_url, quote=True)}" '
             'width="100%" height="480" loading="lazy" '

@@ -71,6 +71,7 @@
       const error = new Error(message || `O serviço respondeu HTTP ${response.status}.`);
       error.status = response.status;
       error.code = data && data.erro;
+      error.action = data && (data.proxima_acao || data.next_step);
       throw error;
     }
     return data;
@@ -315,7 +316,8 @@
     } catch (error) {
       const message = error && error.message || "Tente novamente em instantes.";
       if (error && (error.status === 502 || error.status === 503)) {
-        setError("Fontes temporariamente indisponíveis", message);
+        const action = error.action ? ` ${error.action}` : "";
+        setError("Fontes temporariamente indisponíveis", `${message}${action}`);
         return;
       }
       setError("Não foi possível carregar o vídeo", message);
@@ -323,10 +325,8 @@
   }
 
   retryButton.addEventListener("click", () => {
-    currentStream = null;
-    playbackData = null;
-    serverPanel.hidden = true;
-    loadPlayer();
+    // Re-open the iframe endpoint so an expired playback token is renewed too.
+    window.location.reload();
   });
 
   loadPlayer();

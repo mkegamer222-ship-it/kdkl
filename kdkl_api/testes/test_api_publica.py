@@ -213,6 +213,23 @@ class TestAPIPublica(BaseFusao):
         self.assertNotIn("provedor", playback["streams"][0])
         self.assertNotIn("ref", playback["streams"][0])
 
+    def test_embed_movie_series_usa_rotas_curta_e_snippet_compativel(self):
+        headers = {"Host": "api.example"}
+        movie = self.public.criar_embed(
+            "550", tipo="movie", temporada=None, episodio=None, headers=headers,
+        )
+        self.assertEqual(movie["embed_url"], "http://api.example/embed/movie/550")
+        self.assertIn('src="http://api.example/embed/movie/550"', movie["iframe"])
+
+        series = self.public.criar_embed(
+            "66732", tipo="tv", temporada=1, episodio=1, headers=headers,
+        )
+        self.assertEqual(
+            series["embed_url"],
+            "http://api.example/embed/series/66732?season=1&episode=1",
+        )
+        self.assertEqual(series["type"], "tv")
+
     def test_embed_token_nao_autoriza_outro_conteudo(self):
         pagina, _ = self.public.renderizar_player(
             "tmdb:movie:603",

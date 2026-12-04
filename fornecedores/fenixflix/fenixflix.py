@@ -113,7 +113,16 @@ class FenixClient:
         url = path_or_url if path_or_url.startswith("http") else BASE + path_or_url
         for attempt in range(self.retries + 1):
             self._throttle()
-            status, hdrs, body = _request(url, headers, self.timeout, self.max_body)
+            try:
+                status, hdrs, body = _request(url, headers, self.timeout, self.max_body)
+            except (urllib.error.URLError, TimeoutError, OSError):
+                # A TLS EOF or short connection reset is transient in practice.
+                # Retry only within the configured limit; never turn a failed
+                # request into a fabricated stream or retry indefinitely.
+                if attempt >= self.retries:
+                    raise
+                time.sleep(min(0.3 * (2 ** attempt), 1.0))
+                continue
             if status == 403 and attempt < self.retries:
                 time.sleep(4 * (attempt + 1))
                 continue

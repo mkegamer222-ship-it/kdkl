@@ -1,78 +1,51 @@
-# API pública e player embed
+# KDKL Embed API
 
-A interface do serviço fica em `/` e tem as abas **Player** e **Documentação**; `/docs` abre o guia diretamente e `/api` mantém um índice JSON das rotas. A fachada pública fica em `/api/v1`. Ela chama o registro privado dentro do mesmo processo; **não** envia `KDKL_CHAVE` ao navegador e não repassa as rotas administrativas `/v1`. A superfície pública é somente de leitura, tem limite de requisições e filtra IDs/referências internas dos provedores.
+A forma mais simples de usar o KDKL é passar um ID do TMDB e copiar o `iframe` retornado. Há um endpoint separado para filmes e séries.
 
-O player é do próprio projeto. O endpoint `/embed/...` foi feito para ser usado em um `<iframe>`; uma navegação direta retorna erro. O embed não falsifica a origem de terceiros nem contorna DRM, autenticação ou restrições dos serviços de origem.
+## Filme
 
-## Identificadores aceitos
-
-| Forma | Exemplo | Observação |
-| --- | --- | --- |
-| TMDB canônico | `tmdb:movie:603` / `tmdb:tv:1622` | Inclui o tipo no próprio identificador. |
-| TMDB numérico | `603?type=movie` | O tipo é obrigatório; IDs de filme e série não são intercambiáveis. |
-| IMDb | `imdb:tt0133093`, `tt0133093` ou `https://www.imdb.com/title/tt0133093/` | Resolvido no servidor via TMDB. Precisa de `TMDB_API_KEY` ou `TMDB_BEARER`. |
-| URL TMDB | `https://www.themoviedb.org/movie/603-the-matrix` ou `/tv/66732-stranger-things` | O ID e o tipo vêm do caminho; não precisa de credencial TMDB para extrair a identidade. |
-
-A interface abre no exemplo **Stranger Things** (`tmdb:tv:66732`, temporada 1, episódio 1) e permite alternar para **Clube da Luta** (`tmdb:movie:550`). São embeds reais: a API consulta as fontes disponíveis; a reprodução depende dos catálogos ativos.
-
-As URLs aceitas são apenas analisadas localmente; o servidor não acessa o host informado. Em uma rota HTTP, codifique caracteres reservados da URL (como `/` → `%2F`) para mantê-la em um único segmento. Os domínios permitidos são `imdb.com` e `themoviedb.org`, e caminhos fora de `/title/tt...`, `/movie/{id}` ou `/tv/{id}` são rejeitados.
-
-O parâmetro `type` aceita `movie`/`tv` (também `filme`/`série`). Se o tipo do identificador canônico conflitar com o parâmetro, a requisição é rejeitada.
-
-## Endpoints
-
-| Método | Rota | O que faz |
-| --- | --- | --- |
-| `GET` | `/api/v1/health` | Estado simples do serviço e tempo de atividade. |
-| `GET` | `/api/v1/search?q=matrix&type=movie&limit=10` | Busca agregada, sem IDs privados dos provedores. |
-| `GET` | `/api/v1/resolve/{identifier}?type=movie` | Converte TMDB/IMDb em identidade TMDB canônica. |
-| `GET` | `/api/v1/content/{identifier}?type=tv&season=1` | Metadados e episódios públicos. |
-| `GET` | `/api/v1/embed/{identifier}?type=movie` | Gera URL e snippet `<iframe>` para copiar. |
-| `GET` | `/api/v1/playback/{identifier}?type=movie` | Retorna fontes de reprodução; exige `X-KDKL-Embed-Token` assinado pelo player. |
-| `GET` | `/embed/{identifier}?type=movie` | Documento do player. Exige `Sec-Fetch-Dest: iframe`. |
-| `GET` | `/health/live` | Liveness probe, sem dependência de serviços de terceiros. |
-| `GET` | `/health/ready` | Readiness probe usado pelo Render. |
-
-Os endpoints públicos de catálogo e embed usam o rate limit configurado por `KDKL_PUBLIC_RATE_LIMIT` e `KDKL_PUBLIC_RATE_WINDOW` (padrão: 120 requisições por 60 segundos, por instância e IP). `/health/*` não consome a cota.
-
-## Exemplos
-
-### Resolver um IMDb ID
-
-```bash
-curl "https://SUA-API.onrender.com/api/v1/resolve/imdb:tt0133093"
+```http
+GET https://SUA-API/api/v1/embed/movie/550
 ```
 
-Resposta resumida:
+Exemplo com `curl`:
+
+```bash
+curl "https://SUA-API/api/v1/embed/movie/550"
+```
+
+O identificador `550` é o ID TMDB de **Clube da Luta**. A resposta traz a URL do player e o snippet pronto:
 
 ```json
 {
-  "id": "tmdb:movie:603",
-  "ids": { "tmdb": 603, "imdb": "tt0133093" },
-  "tipo": "movie",
-  "origem_solicitada": "imdb"
+  "id": "tmdb:movie:550",
+  "type": "movie",
+  "embed_url": "https://SUA-API/embed/movie/550",
+  "iframe": "<iframe src=\"https://SUA-API/embed/movie/550\" ...></iframe>"
 }
 ```
 
-### Ler metadados por TMDB
+## Série
 
-```bash
-curl "https://SUA-API.onrender.com/api/v1/content/tmdb:movie:603"
+Passe o ID TMDB da série e, opcionalmente, a temporada e o episódio:
+
+```http
+GET https://SUA-API/api/v1/embed/series/66732?season=1&episode=1
 ```
 
-A resposta usa nomes em inglês (`title`, `overview`, `poster`, `availability`) e inclui os IDs TMDB/IMDb conhecidos. Referências nativas, tokens e nomes internos dos provedores não são retornados.
-
-### Gerar um embed
-
 ```bash
-curl "https://SUA-API.onrender.com/api/v1/embed/imdb:tt0133093"
+curl "https://SUA-API/api/v1/embed/series/66732?season=1&episode=1"
 ```
 
-A resposta inclui `embed_url`, `iframe` e `requires_iframe: true`. Exemplo do snippet:
+`66732` é **Stranger Things**. Sem `season`/`episode`, o player tenta o primeiro episódio disponível; se passar apenas `episode`, a temporada padrão é 1.
+
+## Incorpore o player
+
+Use o campo `iframe` retornado pela API ou monte o elemento com `embed_url`:
 
 ```html
 <iframe
-  src="https://SUA-API.onrender.com/embed/tmdb%3Amovie%3A603"
+  src="https://SUA-API/embed/movie/550"
   width="100%"
   height="480"
   loading="lazy"
@@ -83,28 +56,61 @@ A resposta inclui `embed_url`, `iframe` e `requires_iframe: true`. Exemplo do sn
 </iframe>
 ```
 
-Use o snippet em uma página HTML. Abrir a URL do player em uma aba comum retorna `403` com a mensagem de que o iframe é obrigatório. O navegador deve enviar `Sec-Fetch-Dest: iframe`; o documento também verifica que continua dentro de um frame.
+Para um episódio, troque o `src` por `https://SUA-API/embed/series/66732?season=1&episode=1`. O player precisa ser carregado em um iframe. A API cria uma sessão curta para o playback; não chame `/api/v1/playback` diretamente nem exponha tokens no seu site.
 
-### Escolher episódio de série
+Rotas curtas do gerador:
 
-```bash
-curl "https://SUA-API.onrender.com/api/v1/embed/tmdb:tv:1622?season=1&episode=1"
+| Conteúdo | Endpoint | Parâmetros |
+| --- | --- | --- |
+| Filme | `/api/v1/embed/movie/{tmdb_id}` | ID TMDB do filme. |
+| Série | `/api/v1/embed/series/{tmdb_id}` | ID TMDB da série; `season` e `episode` são opcionais. |
+
+IDs numéricos são TMDB. A rota genérica `/api/v1/embed/{identifier}?type=movie|tv` continua disponível para compatibilidade com IDs canônicos e IMDb; para novas integrações, prefira as duas rotas acima.
+
+## Metadados e imagens TMDB
+
+Defina uma credencial **no servidor** para obter metadados/artwork e localizar fontes alternativas quando o grafo local não tiver vínculo:
+
+```env
+TMDB_API_KEY=sua_chave_v3
+# ou, em vez dela:
+TMDB_BEARER=seu_token_v4
 ```
 
-Sem temporada/episódio explícitos, a camada de reprodução escolhe o primeiro episódio disponível. O token do embed é assinado e vinculado ao título, tipo e episódio, expira após 15 minutos por padrão e não substitui a disponibilidade real da fonte.
+Exemplo de consulta à API TMDB com bearer token:
 
-## Busca de fontes e failover
+```bash
+curl -H "Authorization: Bearer $TMDB_BEARER" \
+  "https://api.themoviedb.org/3/movie/550?language=pt-BR"
+```
 
-O playback tenta, em paralelo, os vínculos do grafo e os provedores ativos configurados em `KDKL_PROVEDORES`. Quando não existe vínculo para um provedor, o serviço usa o título/ano do grafo, dos metadados de uma fonte direta já encontrada ou do TMDB para pesquisar nesse provedor e validar tipo/ano antes de reproduzir. Assim, FenixFlix é uma opção entre várias — uma falha de stream não cancela as demais.
+O objeto de **Clube da Luta** inclui caminhos de pôster e banner como estes:
 
-Configure `TMDB_API_KEY` ou `TMDB_BEARER` para resolver IMDb e descobrir alternativas quando nenhum vínculo ou provedor disponível fornecer metadados de título. Se todas as fontes falharem, o playback retorna `503` (`servico_indisponivel`) em vez de um `502` genérico; o player mostra uma mensagem de indisponibilidade e tenta automaticamente a próxima fonte quando uma transmissão falha. A disponibilidade depende dos catálogos, credenciais e rede de cada fornecedor.
+```json
+{
+  "id": 550,
+  "title": "Fight Club",
+  "poster_path": "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+  "backdrop_path": "/rr7E0NoGKxvbkb89eR1GwfoYjpA.jpg"
+}
+```
 
-## Integração e limites
+Monte a URL de imagem usando `https://image.tmdb.org/t/p/{tamanho}{caminho}`. Por exemplo:
 
-- `/api/v1/playback` **não** é uma rota anônima de listagem de streams. Ela só atende com `X-KDKL-Embed-Token`, obtido pelo carregamento legítimo do player dentro do iframe. A resposta pode conter URLs temporárias de mídia para o navegador reproduzir.
-- O player suporta MP4 e HLS (HLS.js local, sem CDN externa). Fontes DASH são detectadas e exibidas como não suportadas.
-- A mídia é entregue pelo host de origem; a KDKL não faz proxy nem armazena o vídeo. CORS, expiração, região e disponibilidade do fornecedor ainda podem impedir a reprodução.
-- A API pública é de leitura. Alterações, backups e controles administrativos permanecem nas rotas privadas `/v1/*`, protegidas por `KDKL_CHAVE` quando configurada.
-- O limitador em memória é por processo/instância. Para múltiplas instâncias que precisem de uma cota global, mova a limitação para um gateway/Redis.
-- Para restringir os domínios que podem incorporar o player, configure `KDKL_EMBED_ALLOWED_ORIGINS=https://site.example,https://app.example`. O CSP `frame-ancestors` também recebe essa allowlist. Com allowlist ativa, o `Referer` é obrigatório e precisa corresponder à origem; páginas que o suprimem serão recusadas.
-- Use apenas conteúdo que você tem autorização para acessar e distribuir. Consulte os termos de uso e a legislação aplicável.
+- Pôster de Clube da Luta: [w500](https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg)
+- Banner de Clube da Luta: [w1280](https://image.tmdb.org/t/p/w1280/rr7E0NoGKxvbkb89eR1GwfoYjpA.jpg)
+- Pôster de Stranger Things: [w500](https://image.tmdb.org/t/p/w500/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg)
+- Banner de Stranger Things: [w1280](https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg)
+
+```html
+<img src="https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" alt="Clube da Luta">
+<img src="https://image.tmdb.org/t/p/w1280/rr7E0NoGKxvbkb89eR1GwfoYjpA.jpg" alt="Banner de Clube da Luta">
+```
+
+Veja o [guia oficial de imagens do TMDB](https://developer.themoviedb.org/docs/image-basics). Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. A chave fica no backend; imagens podem ser usadas sem enviar a chave ao navegador.
+
+## Reprodução indisponível
+
+A disponibilidade depende dos catálogos ativos e das fontes de vídeo. Se o playback responder `503`, leia `proxima_acao` na resposta e confira os logs pelo `requisicao_id`. Para descoberta de fontes alternativas, configure `TMDB_API_KEY`/`TMDB_BEARER` ou sincronize os vínculos durante o deploy. O KDKL mantém o failover entre provedores, mas não hospeda nem faz proxy da mídia.
+
+> Use somente fontes e conteúdos que você tem autorização para acessar e incorporar. O player não contorna DRM, login ou restrições de origem.
