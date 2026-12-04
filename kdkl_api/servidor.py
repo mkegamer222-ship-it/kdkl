@@ -22,6 +22,7 @@ from .erros import (
     ErroNaoEncontrado,
     ErroUnificado,
     ErroValidacao,
+    ProvedorIndisponivel,
 )
 from .modelos import Referencia, normalizar_tipo
 from .registro import Registro
@@ -253,6 +254,13 @@ class Manipulador(BaseHTTPRequestHandler):
             self._responder(503, {
                 "erro": "configuracao",
                 "mensagem": "serviço de catálogo não configurado; confira as variáveis de ambiente necessárias",
+                "requisicao_id": request_id,
+            })
+            return
+        if isinstance(exc, ProvedorIndisponivel):
+            self._responder(503, {
+                "erro": "servico_indisponivel",
+                "mensagem": "as fontes de reprodução estão temporariamente indisponíveis; tente novamente mais tarde",
                 "requisicao_id": request_id,
             })
             return

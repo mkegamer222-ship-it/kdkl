@@ -9,13 +9,18 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from ..erros import ErroValidacao
 from ..modelos import normalizar_tipo
 
 _IMDB_ID = re.compile(r"^tt[0-9]{5,12}$", re.IGNORECASE)
 _TMDB_ID = re.compile(r"^[0-9]{1,15}$")
+_IMDB_TITLE_PATH = re.compile(r"^/title/(tt[0-9]{5,12})(?:/|$)", re.IGNORECASE)
+_TMDB_TITLE_PATH = re.compile(r"^([0-9]{1,15})(?:-|$)")
+_IMDB_HOSTS = frozenset({"imdb.com", "www.imdb.com", "m.imdb.com"})
+_TMDB_HOSTS = frozenset({"themoviedb.org", "www.themoviedb.org", "m.themoviedb.org"})
+_SUPPORTED_URL_HOSTS = _IMDB_HOSTS | _TMDB_HOSTS
 
 
 @dataclass(frozen=True)
@@ -49,23 +54,87 @@ class MidiaResolvida:
         }
 
 
-def parsear_identificador(valor: str, tipo: str | None = None) -> IdentificadorMidia:
-    """Parse ``603``, ``tmdb:movie:603``, ``imdb:tt0133093`` or ``tt...``.
+def _url_identificador(bruto: str, tipo_consulta: str | None) -> IdentificadorMidia | None:
+    """Extrai um ID de URLs reconhecidas sem fazer qualquer requisição de rede."""
 
-    Numeric TMDB IDs require a media type because the same numeric value can
-    identify a movie and a TV show independently. An explicit type embedded in
-    the identifier takes precedence only when it agrees with the query string.
+    texto = bruto
+    if "://" not in texto:
+        if texto.startswith("//"):
+            texto = "https:" + texto
+        else:
+            try:
+                host_candidato = (urlsplit("//" + texto).hostname or "").lower().rstrip(".")
+            except ValueError as exc:
+                raise ErroValidacao("URL de TMDB/IMDb inválida") from exc
+            if host_candidato not in _SUPPORTED_URL_HOSTS:
+                return None
+            texto = "https://" + texto
+
+    try:
+        partes_url = urlsplit(texto)
+        host = (partes_url.hostname or "").lower().rstrip(".")
+        porta = partes_url.port
+    except ValueError as exc:
+        raise ErroValidacao("URL de TMDB/IMDb inválida") from exc
+
+    if "://" not in bruto and host not in _SUPPORTED_URL_HOSTS:
+        return None
+    if partes_url.scheme.lower() not in {"http", "https"}:
+        raise ErroValidacao("use uma URL HTTP(S) de TMDB ou IMDb")
+    if partes_url.username or partes_url.password:
+        raise ErroValidacao("URL com credenciais não é aceita")
+    porta_padrao = 443 if partes_url.scheme.lower() == "https" else 80
+    if porta is not None and porta != porta_padrao:
+        raise ErroValidacao("URL de TMDB/IMDb deve usar a porta padrão")
+    if host not in _SUPPORTED_URL_HOSTS:
+        raise ErroValidacao("domínio não suportado; use uma URL de TMDB ou IMDb")
+
+    caminho = unquote(partes_url.path or "")
+    if host in _IMDB_HOSTS:
+        achado = _IMDB_TITLE_PATH.match(caminho)
+        if not achado:
+            raise ErroValidacao("URL IMDb precisa apontar para /title/tt1234567")
+        return IdentificadorMidia("imdb", achado.group(1).lower(), tipo_consulta)
+
+    segmentos = [segmento for segmento in caminho.strip("/").split("/") if segmento]
+    if len(segmentos) < 2 or segmentos[0].lower() not in {"movie", "tv"}:
+        raise ErroValidacao("URL TMDB precisa apontar para /movie/{id} ou /tv/{id}")
+    tipo_url = segmentos[0].lower()
+    if tipo_consulta and tipo_consulta != tipo_url:
+        raise ErroValidacao("o type informado não corresponde ao tipo da URL TMDB")
+    achado = _TMDB_TITLE_PATH.match(segmentos[1])
+    if not achado:
+        raise ErroValidacao("URL TMDB não contém um ID numérico válido")
+    tmdb_id = int(achado.group(1))
+    if tmdb_id <= 0:
+        raise ErroValidacao("ID TMDB precisa ser maior que zero")
+    return IdentificadorMidia("tmdb", tmdb_id, tipo_url)
+
+
+def parsear_identificador(valor: str, tipo: str | None = None) -> IdentificadorMidia:
+    """Parse IDs ou links de TMDB/IMDb para uma identidade de mídia.
+
+    Aceita ``603`` com ``type=movie``, ``tmdb:movie:603``, ``imdb:tt0133093`` e
+    URLs oficiais de título de IMDb/TMDB. URLs são apenas analisadas; nunca
+    acessadas pelo servidor. IDs TMDB numéricos fora de URL exigem um tipo.
     """
 
     bruto = unquote(str(valor or "")).strip()
-    if not bruto or len(bruto) > 128:
-        raise ErroValidacao("informe um identificador TMDB ou IMDb válido")
+    if not bruto or len(bruto) > 2048:
+        raise ErroValidacao("informe um identificador ou URL TMDB/IMDb válida")
 
     tipo_consulta = None
     if tipo not in (None, ""):
         tipo_consulta = normalizar_tipo(tipo)
         if tipo_consulta not in {"movie", "tv"}:
             raise ErroValidacao("type deve ser movie ou tv")
+
+    url_identificador = _url_identificador(bruto, tipo_consulta)
+    if url_identificador is not None:
+        return url_identificador
+
+    if len(bruto) > 128:
+        raise ErroValidacao("identificador muito longo")
 
     prefixo, separador, resto = bruto.partition(":")
     prefixo = prefixo.lower()

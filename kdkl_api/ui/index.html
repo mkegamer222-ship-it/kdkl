@@ -166,7 +166,7 @@
               <button type="button" class="doc-id-button" data-load-example="stranger-things"><span class="doc-id-kind">SÉRIE</span><strong>Stranger Things</strong><code>tmdb:tv:66732</code><span class="doc-id-open">Abrir no player ↗</span></button>
               <button type="button" class="doc-id-button" data-load-example="fight-club"><span class="doc-id-kind">FILME</span><strong>Clube da Luta</strong><code>tmdb:movie:550</code><span class="doc-id-open">Abrir no player ↗</span></button>
             </div>
-            <div class="doc-inline-note"><strong>IMDb também funciona:</strong> use <code>imdb:tt0133093</code> ou <code>tt0133093</code>. A resolução de IMDb exige <code>TMDB_API_KEY</code> ou <code>TMDB_BEARER</code> no servidor.</div>
+            <div class="doc-inline-note"><strong>URLs também funcionam:</strong> use IDs ou links de título do TMDB (<code>/movie/{id}</code>, <code>/tv/{id}</code>) e IMDb (<code>/title/tt...</code>). Para resolver IMDb e descobrir fontes alternativas pelo título, configure <code>TMDB_API_KEY</code> ou <code>TMDB_BEARER</code> no servidor.</div>
           </article>
 
           <article class="doc-card doc-card-dark" id="docs-embed">
@@ -205,7 +205,7 @@
         </div>
 
         <div class="docs-footer-card">
-          <div><span class="section-kicker">PRONTO PARA PUBLICAR</span><strong>Configure os segredos no servidor, não no HTML.</strong><small>No Render, o blueprint já define health check, disco e segredos privados. Adicione <code>TMDB_API_KEY</code> para resolver IDs IMDb.</small></div>
+          <div><span class="section-kicker">PRONTO PARA PUBLICAR</span><strong>Configure os segredos no servidor, não no HTML.</strong><small>No Render, o blueprint define health check, disco e segredos privados. Adicione <code>TMDB_API_KEY</code> ou <code>TMDB_BEARER</code> para resolver IMDb e buscar fontes alternativas por título.</small></div>
           <button class="button button-secondary" type="button" data-open-tab="player">Voltar ao player <span aria-hidden="true">→</span></button>
         </div>
       </section>

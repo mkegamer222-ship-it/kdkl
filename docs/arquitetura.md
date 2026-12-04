@@ -28,7 +28,7 @@ A fachada pública **não** chama a API privada por HTTP: ela usa o mesmo `Regis
 
 ## Responsabilidades
 
-- `kdkl_api/api/identificadores.py`: valida IDs e resolve IMDb → TMDB.
+- `kdkl_api/api/identificadores.py`: valida IDs/URLs oficiais do TMDB e IMDb e resolve IMDb → TMDB sem buscar a URL fornecida.
 - `kdkl_api/api/publica.py`: formato público, sanitização de respostas, URL do iframe, metadados e playback.
 - `kdkl_api/api/tokens.py`: assinatura HMAC e expiração/escopo do token do player.
 - `kdkl_api/api/limites.py`: rate limit em janela deslizante, limitado à instância.
@@ -43,7 +43,9 @@ A fachada pública **não** chama a API privada por HTTP: ela usa o mesmo `Regis
 
 ## Contrato de IDs
 
-A identidade canônica é `tmdb:{movie|tv}:{id}`. Um IMDb `tt...` é resolvido no servidor pelo endpoint `find` do TMDB, que escolhe `movie_results` ou `tv_results`. O tipo explícito é aceito para evitar ambiguidades; o token do iframe fica escopado à identidade canônica e ao episódio.
+A identidade canônica é `tmdb:{movie|tv}:{id}`. O parser aceita IDs e URLs de título oficiais (`themoviedb.org/movie|tv/{id}` e `imdb.com/title/tt...`) sem acessar o link enviado. Um IMDb `tt...` é resolvido no servidor pelo endpoint `find` do TMDB, que escolhe `movie_results` ou `tv_results`. O tipo explícito é aceito para evitar ambiguidades; o token do iframe fica escopado à identidade canônica e ao episódio.
+
+Na reprodução, vínculos existentes e fontes de resolução direta são tentados em conjunto. Para provedores sem vínculo, o serviço usa título/ano do grafo, de metadados obtidos em uma fonte existente ou do TMDB para buscar e validar candidatos; a falha de um adaptador não interrompe os outros. A descoberta não é possível se nenhum desses caminhos fornecer o título do ID numérico.
 
 ## Persistência e processo
 

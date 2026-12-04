@@ -35,6 +35,35 @@ class TestIdentificadoresPublicos(unittest.TestCase):
         with self.assertRaises(ErroValidacao):
             parsear_identificador("tmdb:tv:603", "movie")
 
+    def test_aceita_urls_de_titulo_tmdb_e_imdb(self):
+        imdb = parsear_identificador(
+            "https://www.imdb.com/title/TT0133093/?ref_=fn_al_tt_1#title"
+        )
+        self.assertEqual((imdb.origem, imdb.valor, imdb.tipo), ("imdb", "tt0133093", None))
+
+        filme = parsear_identificador("https://www.themoviedb.org/movie/603-the-matrix")
+        self.assertEqual((filme.origem, filme.valor, filme.tipo), ("tmdb", 603, "movie"))
+
+        serie = parsear_identificador("themoviedb.org/tv/66732-stranger-things")
+        self.assertEqual((serie.origem, serie.valor, serie.tipo), ("tmdb", 66732, "tv"))
+
+        codificada = parsear_identificador(
+            "https%3A%2F%2Fwww.imdb.com%2Ftitle%2Ftt0133093"
+        )
+        self.assertEqual(codificada.valor, "tt0133093")
+
+    def test_urls_tmdb_validam_origem_tipo_e_esquema(self):
+        with self.assertRaises(ErroValidacao):
+            parsear_identificador("https://www.themoviedb.org/tv/66732", "movie")
+        for value in (
+            "https://example.com/title/tt0133093",
+            "https://evil@www.imdb.com/title/tt0133093",
+            "https://www.imdb.com:8443/title/tt0133093",
+            "ftp://www.imdb.com/title/tt0133093",
+        ):
+            with self.subTest(value=value), self.assertRaises(ErroValidacao):
+                parsear_identificador(value)
+
 
 class TestTokenEmbed(unittest.TestCase):
     def test_token_tem_escopo_e_expira(self):
@@ -135,6 +164,13 @@ class TestAPIPublica(BaseFusao):
         dados = self.public.resolver("imdb:tt0133093")
         self.assertEqual(dados["id"], "tmdb:movie:603")
         self.assertEqual(dados["ids"], {"tmdb": 603, "imdb": "tt0133093"})
+        self.assertEqual(fake.last_lookup, ("tt0133093", None))
+
+    def test_resolve_url_imdb_usa_cliente_tmdb_privado(self):
+        fake = _TMDBFake()
+        self.registro.tmdb = fake
+        dados = self.public.resolver("https://www.imdb.com/title/tt0133093/")
+        self.assertEqual(dados["id"], "tmdb:movie:603")
         self.assertEqual(fake.last_lookup, ("tt0133093", None))
 
     def test_busca_publica_remove_refs_e_nomes_de_provedor(self):
