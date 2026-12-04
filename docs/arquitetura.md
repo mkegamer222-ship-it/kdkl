@@ -5,6 +5,7 @@
 ```text
 Browser / integrador
         │
+        ├── / e /docs       interface Player/Documentação
         ├── /api/v1/*       fachada pública, só leitura, rate limit
         ├── /embed/*        player próprio em iframe + token HMAC curto
         └── /v1/*           API privada, protegida por KDKL_CHAVE
@@ -18,6 +19,7 @@ Browser / integrador
         ├── fusao/            busca, metadados, reprodução, saúde e histórico
         ├── provedores/       adaptadores privados, um contrato por fornecedor
         ├── tmdb/             cliente TMDB e grafo de IDs nativos
+        ├── ui/               interface web e documentação simplificada
         ├── player/           HTML, CSS, JS e dependência HLS local
         └── fornecedores/     clientes/fontes originais usados pelos adaptadores
 ```
@@ -30,7 +32,8 @@ A fachada pública **não** chama a API privada por HTTP: ela usa o mesmo `Regis
 - `kdkl_api/api/publica.py`: formato público, sanitização de respostas, URL do iframe, metadados e playback.
 - `kdkl_api/api/tokens.py`: assinatura HMAC e expiração/escopo do token do player.
 - `kdkl_api/api/limites.py`: rate limit em janela deslizante, limitado à instância.
-- `kdkl_api/servidor.py`: endpoints HTTP, autenticação privada, probes, headers de segurança e entrega de assets.
+- `kdkl_api/servidor.py`: interface em `/`, documentação em `/docs`, índice JSON em `/api`, endpoints HTTP, autenticação privada, probes e entrega de assets.
+- `kdkl_api/ui/`: interface responsiva de duas abas e os exemplos de embed TMDB para Stranger Things e Clube da Luta.
 - `kdkl_api/fusao/`: regras de domínio existentes da API unificada e failover entre fontes.
 - `kdkl_api/player/`: player de primeira parte. O servidor HTML exige `Sec-Fetch-Dest: iframe`; o próprio JavaScript verifica novamente que está dentro de um frame.
 - `fornecedores/`: código vendorizado dos clientes originais. Não contém segredos de deploy.

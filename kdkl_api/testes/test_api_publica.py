@@ -224,6 +224,20 @@ class TestAPIPublica(BaseFusao):
         )
         self.assertIn("KDKL_PLAYER", pagina)
 
+    def test_allowlist_nao_bloqueia_player_na_origem_da_propria_api(self):
+        self.config.embed_allowed_origins = ("https://site.example",)
+        self.public = APIPublica(self.registro)
+        pagina, _ = self.public.renderizar_player(
+            "tmdb:movie:603",
+            query={},
+            headers={
+                "Host": "api.example",
+                "Sec-Fetch-Dest": "iframe",
+                "Referer": "http://api.example/",
+            },
+        )
+        self.assertIn("KDKL_PLAYER", pagina)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -28,7 +28,9 @@ from .registro import Registro
 from .util import detectar_qualidade, flutuante, sondar_url, validar_url_sonda
 
 ROTAS_PUBLICAS = [
-    ("GET", "/", "índice público"),
+    ("GET", "/", "interface do player e documentação simplificada"),
+    ("GET", "/docs", "documentação simplificada"),
+    ("GET", "/api", "índice JSON das rotas"),
     ("GET", "/health/live", "liveness probe"),
     ("GET", "/health/ready", "readiness probe para Render"),
     ("GET", "/api/v1/health", "saude publica do servico"),
@@ -41,7 +43,6 @@ ROTAS_PUBLICAS = [
 ]
 
 ROTAS = [
-    ("GET", "/", "documentacao e indice da API"),
     ("GET", "/v1/saude", "saude dos provedores + grafo"),
     ("GET", "/v1/saude/reproducao", "teste ponta a ponta em titulos multi-fonte"),
     ("GET", "/v1/provedores", "provedores, disponibilidade e cobertura"),
@@ -116,7 +117,7 @@ class Manipulador(BaseHTTPRequestHandler):
     @staticmethod
     def _rota_publica(caminho: str) -> bool:
         return (
-            caminho in {"/", "/health/live", "/health/ready"}
+            caminho in {"/", "/docs", "/api", "/health/live", "/health/ready"}
             or caminho.startswith("/api/v1/")
             or caminho.startswith("/embed/")
             or caminho.startswith("/assets/")
@@ -448,6 +449,11 @@ class Manipulador(BaseHTTPRequestHandler):
                 self._responder(401, {"erro": "nao_autorizado", "mensagem": "informe X-API-Key ou Bearer"})
                 return
 
+            if metodo == "GET" and caminho in {"/", "/docs"}:
+                pagina, csp = self.public_api.renderizar_aplicacao()
+                self._responder_html(200, pagina, csp)
+                return
+
             if metodo == "GET" and caminho in {"/api/v1/health", "/health/live", "/health/ready"}:
                 if caminho == "/health/ready":
                     pronto, dados = self.public_api.readiness()
@@ -468,7 +474,7 @@ class Manipulador(BaseHTTPRequestHandler):
                         detalhe=str(limite.retry_after),
                     )
 
-            if caminho == "/":
+            if metodo == "GET" and caminho == "/api":
                 rotas = ROTAS_PUBLICAS if self.registro.config.api_chave else ROTAS_PUBLICAS + ROTAS
                 self._responder(200, {
                     "servico": "kdkl-api",
