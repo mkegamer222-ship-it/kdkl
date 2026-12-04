@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: kdkl-public-api
+    runtime: python
+    plan: starter
+    buildCommand: python -m pip install --disable-pip-version-check -r requirements.txt
+    startCommand: python -m kdkl_api servir --host 0.0.0.0 --porta $PORT --sincronizar
+    healthCheckPath: /health/ready
+    disk:
+      name: kdkl-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: KDKL_HOST
+        value: "0.0.0.0"
+      - key: KDKL_DADOS
+        value: "/var/data/kdkl"
+      - key: KDKL_TRUST_PROXY
+        value: "true"
+      - key: KDKL_INCLUIR_EXEMPLOS
+        value: "false"
+      - key: KDKL_CHAVE
+        generateValue: true
+      - key: KDKL_EMBED_SECRET
+        generateValue: true
+      - key: TMDB_API_KEY
+        sync: false

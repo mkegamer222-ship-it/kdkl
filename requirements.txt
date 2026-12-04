@@ -1,0 +1,13 @@
+# Dependencias opcionais por provedor.
+# O nucleo (grafo, historico, busca local, servidor HTTP e testes) usa apenas a
+# biblioteca padrao; sem um pacote, apenas o adaptador correspondente fica
+# indisponivel. O FenixFlix usa somente a biblioteca padrao (urllib).
+
+# PipocaTube (HTTP/HTML)
+requests>=2.31,<3
+
+# CarnavalFlicks (AES/CBC)
+cryptography>=42,<51
+
+# ZappTV (protobuf)
+protobuf>=5,<8

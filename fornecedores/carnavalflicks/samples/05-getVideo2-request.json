@@ -1,0 +1,16 @@
+{
+ "clientType": "1",
+ "episodeId": "10296727956993238",
+ "movieId": "10262227602414184",
+ "resolution": "2",
+ "languageId": "1003",
+ "mode": "0",
+ "appMarket": "Google",
+ "woolUser": "false",
+ "isNewUser": "false",
+ "useVipCdn": "false",
+ "androidVersion": "13",
+ "networkType": "WIFI",
+ "packageName": "com.extremelyexcited.carnavalflicks",
+ "apkSignKey": "EF065B5FAE726B732BD8FEF18DDEBCEAB865583F"
+}

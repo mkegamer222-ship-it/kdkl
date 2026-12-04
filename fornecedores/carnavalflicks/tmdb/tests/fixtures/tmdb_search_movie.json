@@ -1,0 +1,36 @@
+{
+ "page": 1,
+ "total_pages": 1,
+ "total_results": 2,
+ "results": [
+  {
+   "id": 1664682,
+   "title": "Suzane von Richthofen: O Que o Tempo Não Apaga",
+   "original_title": "Suzane von Richthofen: O Que o Tempo Não Apaga",
+   "release_date": "2026-10-29",
+   "genre_ids": [
+    99
+   ],
+   "popularity": 4.2,
+   "vote_average": 0,
+   "origin_country": [
+    "BR"
+   ]
+  },
+  {
+   "id": 603,
+   "title": "The Matrix",
+   "original_title": "The Matrix",
+   "release_date": "1999-03-30",
+   "genre_ids": [
+    28,
+    878
+   ],
+   "popularity": 120,
+   "vote_average": 8.2,
+   "origin_country": [
+    "US"
+   ]
+  }
+ ]
+}
