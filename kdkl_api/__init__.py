@@ -1,9 +1,9 @@
-"""KDKL API: catálogos CarnavalFlicks, PipocaTube, ZappTV e FenixFlix.
+"""KDKL API: catálogos CarnavalFlicks, PipocaTube, ZappTV, FenixFlix, FastCine e Veyra.
 
-A camada de fusão transforma quatro APIs com protocolos e IDs diferentes em
-uma única API com identidade canônica por TMDB ID, busca federada, reprodução
+A camada de fusão transforma APIs com protocolos e IDs diferentes em uma
+única API com identidade canônica por TMDB ID, busca federada, reprodução
 com failover, mapa de disponibilidade, histórico único e grafo de vínculos
-construído por consenso entre os quatro catálogos.
+construído por consenso entre os catálogos.
 """
 
 from .config import Configuracao
@@ -38,4 +38,4 @@ __all__ = [
     "ProvedorIndisponivel",
 ]
 
-__version__ = "2.2.0"
+__version__ = "3.1.0"

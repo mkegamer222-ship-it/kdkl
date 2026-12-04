@@ -109,6 +109,27 @@ Monte a URL de imagem usando `https://image.tmdb.org/t/p/{tamanho}{caminho}`. Po
 
 Veja o [guia oficial de imagens do TMDB](https://developer.themoviedb.org/docs/image-basics). Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. A chave fica no backend; imagens podem ser usadas sem enviar a chave ao navegador.
 
+## API JSON v2
+
+Para integrações que precisam de busca, ficha, disponibilidade ou playback diretamente, use o contrato JSON `/v2`. O playground e a especificação ficam nos endpoints `/v2/docs` e `/v2/openapi.json` da instância em execução.
+
+| Endpoint | Uso |
+| --- | --- |
+| `GET /v2/search?q=matrix` | Busca paginada; `limit`, `cursor`, `type` e `include=availability` são opcionais. |
+| `GET /v2/media/{type}/{id}` | Ficha; `include=availability,episodes,playback` inclui seções adicionais. |
+| `GET /v2/media/{type}/{id}/playback` | Servidor principal e lista de alternativas. |
+| `GET /v2/media/{type}/{id}/availability` | Disponibilidade agregada. |
+| `GET /v2/resolve/{type}/{id}` | Ficha, disponibilidade e playback em uma chamada. |
+| `GET /v2/health` | Saúde resumida do serviço; não testa streams reais. |
+
+Use `type=movie` ou `type=tv`. Todas as respostas usam o envelope `data`, `error` e `meta`; `meta.request_id` é acompanhado pelo cabeçalho `X-Request-ID`. Consulte `/v2/openapi.json` para o contrato completo.
+
+O playback entrega em `data.servers` as faixas elegíveis ranqueadas (até 20), com `data.best` apontando para a principal. Os nomes são neutros (`Servidor Principal`, `Servidor 1` etc.); `expires_at` é um timestamp Unix em segundos ou `null`. URLs expiradas e faixas marcadas como não prontas para Web não são incluídas. A resposta é uma lista de URLs de terceiros — a API não hospeda, não faz proxy da mídia e não garante que uma URL permaneça acessível depois da resposta.
+
+Se `KDKL_CHAVE` estiver configurada, endpoints de dados da `/v2` exigem `X-API-Key` ou `Authorization: Bearer ...`. `/v2/docs` e `/v2/openapi.json` continuam públicos. Não exponha a chave em código executado no navegador.
+
+> `verified` representa uma sonda HTTP parcial (quando ativada), não um teste de reprodução completo. Para diagnóstico ponta a ponta, use a rota privada `/v1/saude/reproducao` com autenticação.
+
 ## Reprodução indisponível
 
 A disponibilidade depende dos catálogos ativos e das fontes de vídeo. Se o playback responder `503`, leia `proxima_acao` na resposta e confira os logs pelo `requisicao_id`. Para descoberta de fontes alternativas, configure `TMDB_API_KEY`/`TMDB_BEARER` ou sincronize os vínculos durante o deploy. O KDKL mantém o failover entre provedores, mas não hospeda nem faz proxy da mídia.

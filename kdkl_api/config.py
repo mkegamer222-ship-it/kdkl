@@ -20,7 +20,14 @@ from .util import normalizar_audio
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 FORNECEDORES = RAIZ_PROJETO / "fornecedores"
 
-PROVEDORES_CONHECIDOS = ("carnavalflicks", "pipocatube", "zapptv", "fenixflix")
+PROVEDORES_CONHECIDOS = (
+    "carnavalflicks",
+    "pipocatube",
+    "zapptv",
+    "fenixflix",
+    "fastcine",
+    "veyra",
+)
 
 
 def _valor(nome: str) -> str | None:
@@ -138,6 +145,14 @@ class Configuracao:
     fenix_delay: float = 2.0
     fenix_cache_ttl: int = 21600
 
+    fastcine_host: str | None = None
+    fastcine_chave: str | None = None
+    veyra_base: str | None = None
+    veyra_chave: str | None = None
+    veyra_config: str | None = None
+    veyra_paginas: int = 1
+    veyra_cache_ttl: int = 21600
+
     def caminho(self, *partes: str) -> Path:
         """Caminho dentro da pasta de dados (criada sob demanda)."""
         return self.dados.joinpath(*partes)
@@ -201,6 +216,13 @@ class Configuracao:
             zapptv_base=_texto("KDKL_ZAPP_BASE"),
             fenix_delay=_flutuante("KDKL_FENIX_DELAY", 2.0),
             fenix_cache_ttl=_inteiro("KDKL_FENIX_CACHE_TTL", 21600),
+            fastcine_host=_texto("KDKL_FASTCINE_HOST"),
+            fastcine_chave=_texto("KDKL_FASTCINE_KEY"),
+            veyra_base=_texto("KDKL_VEYRA_BASE"),
+            veyra_chave=_texto("KDKL_VEYRA_KEY"),
+            veyra_config=_texto("KDKL_VEYRA_CONFIG"),
+            veyra_paginas=_inteiro("KDKL_VEYRA_PAGINAS", 1),
+            veyra_cache_ttl=_inteiro("KDKL_VEYRA_CACHE_TTL", 21600),
         )
         config.validar()
         config.garantir_pastas()
@@ -230,6 +252,8 @@ class Configuracao:
             ("limite_por_provedor", self.limite_por_provedor, 1, 50),
             ("fenix_delay", self.fenix_delay, 0, 60),
             ("fenix_cache_ttl", self.fenix_cache_ttl, 0, 30 * 24 * 3600),
+            ("veyra_paginas", self.veyra_paginas, 1, 10),
+            ("veyra_cache_ttl", self.veyra_cache_ttl, 0, 30 * 24 * 3600),
             ("embed_token_ttl", self.embed_token_ttl, 60, 24 * 3600),
             ("public_rate_limit", self.public_rate_limit, 1, 100_000),
             ("public_rate_window", self.public_rate_window, 1, 3600),

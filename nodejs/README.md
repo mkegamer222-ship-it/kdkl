@@ -1,6 +1,6 @@
 # KDKL API Client para Node.js
 
-Cliente oficial, sem dependências, para consumir a **KDKL API** em Node.js 18+.
+Cliente oficial, sem dependências, para consumir a **KDKL API 3.1.0** em Node.js 18+.
 
 O SDK não substitui o backend: ele conversa com o servidor Python da KDKL API por HTTP. Assim, a mesma instância atende CLI, Python e Node.js.
 
@@ -57,6 +57,27 @@ A lista `servidores` já vem pronta para a interface:
 - `servidor_principal` é um atalho para o primeiro item.
 
 `resultado.faixas` e `resultado.recomendada` continuam disponíveis para diagnóstico e para quem precisa do identificador técnico do provedor.
+
+## API pública v2
+
+O cliente também fala o contrato público novo, com envelope `data`/`error`/`meta`, cursores e servidores neutros. É a opção recomendada para aplicativos novos.
+
+```js
+const resultado = await kdkl.resolverV2(603, "movie", { audio: "dublado" });
+console.log(resultado.data.title);
+console.log(resultado.data.playback.best.name); // Servidor Principal
+```
+
+| Método | Rota |
+| --- | --- |
+| `saudeV2()` | `GET /v2/health` |
+| `buscarV2(consulta, opcoes?)` | `GET /v2/search` |
+| `midiaV2(tmdbId, tipo?, opcoes?)` | `GET /v2/media/{tipo}/{id}` |
+| `playbackV2(tmdbId, tipo?, opcoes?)` | `GET /v2/media/{tipo}/{id}/playback` |
+| `resolverV2(tmdbId, tipo?, opcoes?)` | `GET /v2/resolve/{tipo}/{id}` |
+| `openapiV2()` | `GET /v2/openapi.json` |
+
+Os métodos `/v1` continuam disponíveis para compatibilidade e para operações administrativas.
 
 ## Métodos
 
@@ -121,7 +142,7 @@ try {
   await kdkl.tocar(603, "movie");
 } catch (erro) {
   if (erro instanceof KdklHttpError) {
-    console.error(erro.status, erro.code, erro.message, erro.details);
+    console.error(erro.status, erro.code, erro.message, erro.requestId, erro.details);
   } else if (erro instanceof KdklTimeoutError) {
     console.error("a API demorou demais");
   } else if (erro instanceof KdklConnectionError) {
@@ -130,7 +151,7 @@ try {
 }
 ```
 
-Classes exportadas: `KdklError`, `KdklHttpError`, `KdklConnectionError`, `KdklTimeoutError` e `KdklValidationError`.
+Classes exportadas: `KdklError`, `KdklHttpError`, `KdklConnectionError`, `KdklTimeoutError` e `KdklValidationError`. Em erros do `/v2`, `erro.requestId` traz o identificador de rastreio do servidor.
 
 ## Exemplo executável
 

@@ -48,7 +48,7 @@ def _imprimir(dados) -> None:
 def criar_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="kdkl",
-        description="KDKL API - CarnavalFlicks + PipocaTube + ZappTV + FenixFlix",
+        description="KDKL API - CarnavalFlicks + PipocaTube + ZappTV + FenixFlix + FastCine + Veyra",
     )
     parser.add_argument("--versao", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="comando", metavar="COMANDO")

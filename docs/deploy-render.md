@@ -7,13 +7,13 @@ O blueprint `render.yaml` é a configuração de produção recomendada: um serv
 ## Implantação
 
 1. Envie o repositório para o GitHub e, no Render, crie um **Blueprint** selecionando esse repositório.
-2. Revise o `render.yaml`. Ele configura `healthCheckPath: /health/ready`, `KDKL_CHAVE` e `KDKL_EMBED_SECRET` gerados automaticamente, desativa mapas de demonstração e monta o volume em `/var/data`.
+2. Revise o `render.yaml`. Ele configura `healthCheckPath: /health/ready`, ativa os seis adaptadores, gera `KDKL_CHAVE` e `KDKL_EMBED_SECRET`, desativa mapas de demonstração e monta o volume em `/var/data`.
 3. No painel do serviço, crie a variável secreta `TMDB_API_KEY` (chave v3) ou `TMDB_BEARER` (token v4). Além de resolver IDs IMDb e enriquecer metadados, essa credencial habilita a busca de fontes alternativas pelo título quando nenhum vínculo/provedor local fornecer metadados.
 4. Espere o primeiro deploy. O comando inicial sincroniza os mapas locais e sobe a API em `0.0.0.0:$PORT`.
 5. Use a URL HTTPS do serviço. `RENDER_EXTERNAL_URL` é usado para gerar o `iframe`; se usar domínio customizado, defina `KDKL_PUBLIC_BASE_URL` com a URL pública HTTPS final.
 6. Para restringir a incorporação, defina `KDKL_EMBED_ALLOWED_ORIGINS` como lista separada por vírgulas, por exemplo `https://site.example,https://app.example`.
 
-As variáveis de segredo ficam no painel do Render, não no Git. `/api/v1/*` é público e não recebe `KDKL_CHAVE`; `/v1/*` exige a chave privada quando ela está definida.
+As variáveis de segredo ficam no painel do Render, não no Git. `/api/v1/*` é a fachada de embed e não recebe `KDKL_CHAVE`; `/v1/*` e os endpoints de dados da `/v2` exigem a chave privada quando ela está definida. `/v2/docs` e `/v2/openapi.json` continuam públicos. Para clientes Node.js, passe a chave pelo SDK no servidor; não coloque `KDKL_CHAVE` em JavaScript entregue ao navegador.
 
 ## Sistema de disponibilidade
 

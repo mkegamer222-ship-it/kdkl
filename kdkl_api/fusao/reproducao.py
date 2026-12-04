@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import time
+from urllib.parse import urlsplit
 
 from ..erros import ErroNaoEncontrado, ErroProvedor, ErroValidacao, ProvedorIndisponivel
 from ..modelos import Referencia, chave_tmdb, normalizar_tipo
 from ..util import (
+    booleano,
     detectar_audio,
     detectar_qualidade,
     executar_paralelo,
@@ -320,6 +322,9 @@ class FusaoReproducao:
         for nome, reproducao in resultados.items():
             for faixa in reproducao.faixas:
                 item = faixa.para_dict()
+                if not self._faixa_web_valida(item):
+                    avisos.append(f"{nome}: faixa ignorada (URL inválida, expirada ou não web-ready)")
+                    continue
                 item["provedor"] = nome
                 item["ref"] = reproducao.ref.para_dict()
                 item["titulo_reproducao"] = reproducao.titulo
@@ -355,8 +360,8 @@ class FusaoReproducao:
             faixa["audio_rotulo"] = self._rotulo_audio(faixa["audios"], detalhe["audio_tipo"])
         faixas.sort(
             key=lambda item: (
+                self._prioridade_verificacao(item, bool(verificar)),
                 item["pontuacao"],
-                bool(item["verificacao"].get("ok")) if isinstance(item.get("verificacao"), dict) else False,
                 item.get("qualidade") or 0,
             ),
             reverse=True,
@@ -464,10 +469,12 @@ class FusaoReproducao:
             temporada=temporada, episodio=episodio, qualidade=qualidade, audio=audio,
         )
         faixas = []
+        avisos = list(reproducao.avisos)
         for faixa in reproducao.faixas:
-            if not faixa.url:
-                continue
             item = faixa.para_dict()
+            if not self._faixa_web_valida(item):
+                avisos.append("faixa ignorada (URL inválida, expirada ou não web-ready)")
+                continue
             item["provedor"] = provedor
             item["ref"] = reproducao.ref.para_dict()
             item["ordem"] = 0
@@ -485,8 +492,19 @@ class FusaoReproducao:
             item["audio_principal"] = detalhe["audio_tipo"]
             item["audio_rotulo"] = self._rotulo_audio(item["audios"], detalhe["audio_tipo"])
         if not faixas:
-            raise ErroProvedor(provedor, "provedor nao liberou faixas")
-        faixas.sort(key=lambda item: item["pontuacao"], reverse=True)
+            raise ErroProvedor(
+                provedor,
+                "provedor nao liberou faixas reproduziveis em navegador",
+                detalhe="; ".join(avisos) or "nenhuma faixa valida",
+            )
+        faixas.sort(
+            key=lambda item: (
+                self._prioridade_verificacao(item, bool(verificar)),
+                item["pontuacao"],
+                item.get("qualidade") or 0,
+            ),
+            reverse=True,
+        )
         servidores = self._montar_servidores(faixas)
         return {
             "id": f"local:{provedor}:{id_nativo}",
@@ -504,7 +522,7 @@ class FusaoReproducao:
             "fontes": [provedor],
             "diretos": [],
             "erros": {},
-            "avisos": reproducao.avisos,
+            "avisos": avisos,
             "verificacao": bool(verificar),
             "audio_solicitado": audio,
             "preferencias": self.preferencias.para_dict(),
@@ -558,6 +576,51 @@ class FusaoReproducao:
             if detectar_audio(item) == tipo:
                 return str(item.get("rotulo") or item.get("label") or tipo)
         return tipo
+
+    @staticmethod
+    def _prioridade_verificacao(faixa: dict, verificar: bool) -> int:
+        """Links confirmados reproduzíveis sempre precedem falhas conhecidas."""
+        if not verificar:
+            return 1
+        resultado = faixa.get("verificacao")
+        if not isinstance(resultado, dict) or "ok" not in resultado:
+            return 1
+        if resultado.get("ok") is True:
+            return 2
+        if resultado.get("ok") is False:
+            return 0
+        return 1
+
+    @staticmethod
+    def _faixa_web_valida(faixa: dict, *, agora: float | None = None) -> bool:
+        """Descarta URLs malformadas, assinaturas vencidas e fontes não web-ready."""
+        url = str(faixa.get("url") or "").strip()
+        if not url or len(url) > 8192 or any(ord(char) < 32 for char in url):
+            return False
+        try:
+            partes = urlsplit(url)
+            if (
+                partes.scheme.lower() not in {"http", "https"}
+                or not partes.hostname
+                or partes.username
+                or partes.password
+            ):
+                return False
+            _ = partes.port
+        except ValueError:
+            return False
+
+        extras = faixa.get("extras")
+        extras = extras if isinstance(extras, dict) else {}
+        if booleano(
+            extras.get("not_web_ready", extras.get("notWebReady", faixa.get("not_web_ready")))
+        ):
+            return False
+
+        expira_em = flutuante(faixa.get("expira_em"))
+        if expira_em is not None and expira_em <= (agora if agora is not None else time.time()) + 5:
+            return False
+        return True
 
     @staticmethod
     def _montar_servidores(faixas: list[dict]) -> list[dict]:

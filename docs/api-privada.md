@@ -1,16 +1,16 @@
-# KDKL API — CarnavalFlicks + PipocaTube + ZappTV + FenixFlix
+# KDKL API — CarnavalFlicks + PipocaTube + ZappTV + FenixFlix + FastCine + Veyra
 
-**Versão 2.2.0 · núcleo privado compatível com o contrato 2.1.0**
+**Versão 3.1.0 · API pública v2 com compatibilidade das rotas privadas v1**
 
-Uma API com backend em Python e cliente oficial para Node.js que reúne **quatro provedores** em um único contrato HTTP/CLI. O objetivo não é apenas criar um proxy: é fazer catálogos, identidades, áudios, qualidades e sessões conversarem para produzir coisas que nenhum dos quatro entrega sozinho.
+Uma API com backend em Python e cliente oficial para Node.js que reúne **seis provedores** em um único contrato HTTP/CLI. O objetivo não é apenas criar um proxy: é fazer catálogos, identidades, áudios, qualidades e sessões conversarem para produzir coisas que nenhum deles entrega sozinho.
 
-> **Uso pessoal e educacional.** O projeto conversa com serviços de terceiros, não contorna DRM e não hospeda conteúdo. Respeite os termos de uso e os direitos autorais de cada serviço. A superfície privada `/v1` deve ser publicada somente com `KDKL_CHAVE`; veja [a fachada pública](api-publica.md) para os endpoints abertos e protegidos por limite/token.
+> **Uso pessoal e educacional.** O projeto conversa com serviços de terceiros, não contorna DRM e não hospeda conteúdo. Respeite os termos de uso e os direitos autorais de cada serviço. Em deploy público, proteja `/v1` e os endpoints de dados da `/v2` com `KDKL_CHAVE`; veja [a fachada de embed](api-publica.md) para os endpoints próprios do player.
 
 ## Sumário
 
 1. [O que está pronto](#1-o-que-está-pronto)
 2. [Arquitetura](#2-arquitetura)
-3. [Os quatro provedores](#3-os-quatro-provedores)
+3. [Os seis provedores](#3-os-seis-provedores)
 4. [Funções que só existem com as APIs juntas](#4-funções-que-só-existem-com-as-apis-juntas)
 5. [Instalação](#5-instalação)
 6. [Início rápido](#6-início-rápido)
@@ -28,7 +28,8 @@ Uma API com backend em Python e cliente oficial para Node.js que reúne **quatro
 
 ## 1. O que está pronto
 
-- **Busca federada** nos catálogos dos quatro provedores, com deduplicação por provedor e agrupamento por identidade TMDB ou por título/ano compatíveis.
+- **Busca federada** nos catálogos dos seis provedores, com deduplicação por provedor e agrupamento por identidade TMDB ou por título/ano compatíveis.
+- **API pública v2 recomendada**: envelope `data`/`error`/`meta`, paginação por cursor, nomes neutros, OpenAPI 3.1 e SDK Node.js. A API privada `/v1` continua disponível para compatibilidade e operações administrativas.
 - **Ficha fundida**: um único registro canônico (`tmdb:{tipo}:{id}`) com metadados, temporadas, episódios, disponibilidade e referências diretas por TMDB.
 - **Reprodução com failover e ranking**: consulta vínculos e provedores com resolução direta por TMDB; para fontes sem vínculo, pesquisa por título/ano usando metadados locais ou TMDB. Uma falha não impede outros provedores. URLs são deduplicadas, streams podem ser testados com `Range` e as faixas são ordenadas por qualidade, áudio, provedor, verificação e latência.
 - **Preferências de qualidade e áudio**: ordem de resolução preferida (padrão 2160 → 1080 → 720 → 480) e de áudio (padrão dublado → nacional → legendado → original), com pesos configuráveis.
@@ -61,7 +62,7 @@ Disponibilidade  Identidade        Saúde
   |                 |                  |
   +-----------------+------------------+
                     |
-  Adaptadores: CarnavalFlicks | PipocaTube | ZappTV | FenixFlix
+  Adaptadores: CarnavalFlicks | PipocaTube | ZappTV | FenixFlix | FastCine | Veyra
                     |
   fornecedores/ (clientes e dados originais vendorizados)
 ```
@@ -84,7 +85,7 @@ Status possíveis de um vínculo:
 | `manual` | Criado explicitamente por `vincular`. |
 | `conflito` | O mesmo título aponta para IDs TMDB incompatíveis. |
 
-## 3. Os quatro provedores
+## 3. Os seis provedores
 
 | Provedor | Protocolo | Identificadores | Séries | Reprodução | Progresso |
 | --- | --- | --- | --- | --- | --- |
@@ -92,6 +93,8 @@ Status possíveis de um vínculo:
 | **PipocaTube v1.1** | JSON + HTML scraping, player `SECURE_CONFIG` | `contentId`, `episodeId` | Temporadas e episódios por `ep=` | Player revela `tmdbId` e stream; resolve redirect | `save_progress` |
 | **ZappTV 1.0.29** | Protobuf binário, AES-ECB, URLs assinadas | `resid` de título/temporada, `resid` de episódio | `resid` por temporada | `playback/v5`, múltiplos streams e áudios | Não possui endpoint de progresso |
 | **FenixFlix 1.3.1** | Stremio addon JSON over HTTP | `tt...`, `tmdb:...`, `dramabox`, `zeusanime2:` | Episódios por `<id>:<temporada>:<episódio>` | `/stream/...` → `/r/hf_<token>` (302 para CDN), MP4/HLS | Não possui endpoint de progresso |
+| **FastCine 0.3.0** | Stremio addon JSON over HTTP, chave no caminho | `fc:...`; `tt...` só no stream | Vídeos `fc:...:<temporada>:<episódio>` | `/stream/...` → `/p/<token>.mp4`, tokens rotativos | Não possui endpoint de progresso |
+| **Veyra 2.1.5** | Stremio addon JSON over HTTP, chave/config no caminho | `tmdb:<id>`, `veyra:<fonte>:<tipo>:<id>`, `tt...` no stream | Vídeos `veyra:...:<temporada>:<episódio>` | Links assinados (48 h) → 302 para CDN, MP4/HLS | Não possui endpoint de progresso |
 
 Cada adaptador normaliza o que é diferente:
 
@@ -113,13 +116,32 @@ O cliente `fornecedores/fenixflix/fenixflix.py` é preservado como veio no pacot
 
 O addon não oferece catálogo de busca por texto, nem endpoint de progresso. Quando `/stream` devolve `streams: []`, isso significa que a fonte está rotativa naquele momento; a API reporta o aviso em vez de inventar uma URL.
 
+### 3.2 FastCine em detalhe
+
+O adaptador `kdkl_api/provedores/fastcine.py` fala com `https://addon.fastcine.cc/c/<chave>/...` sem dependências externas.
+
+- Busca textual usa o catálogo `fc_busca`; `/meta` só aceita IDs `fc:`.
+- O resolvedor converte título/ano do grafo ou do TMDB em ID FastCine antes de obter metadados e streams; séries usam ID próprio por episódio.
+- O playback conserva todas as faixas, áudio e qualidade. Os tokens de `/p/<token>.mp4` são rotativos.
+- A chave pode ser personalizada com `KDKL_FASTCINE_KEY`; o host, com `KDKL_FASTCINE_HOST`.
+
+### 3.3 Veyra em detalhe
+
+O adaptador `kdkl_api/provedores/veyra.py` usa o prefixo `/{config}~{chave}/` do addon.
+
+- Metadados e playback aceitam `tmdb:<id>` diretamente.
+- Os catálogos ignoram `search`; a busca federada indexa uma amostra configurável em `KDKL_VEYRA_PAGINAS`, com cache em `dados/cache/veyra_catalogo_*.json`.
+- Links assinados duram até 48 horas. O adaptador conserva `notWebReady`, `bingeGroup`, qualidade, áudio, tamanho e expiração; a camada de reprodução remove faixas não utilizáveis no navegador ou já expiradas.
+- Canais só aparecem se a configuração do link incluir `-canais`. Evite varreduras em massa; respostas `403`/`429` indicam chave/configuração inválida ou limitação temporária.
+- Configure `KDKL_VEYRA_KEY`, `KDKL_VEYRA_CONFIG`, `KDKL_VEYRA_BASE`, `KDKL_VEYRA_PAGINAS` e `KDKL_VEYRA_CACHE_TTL` conforme necessário.
+
 ## 4. Funções que só existem com as APIs juntas
 
 ### 4.1 Busca federada com identidade única
 
-Uma busca retorna um grupo por título, não quatro listas separadas. O agrupamento usa o grafo quando existe e, quando não existe, compara tipo, ano e similaridade de título normalizado (artigos, acentos e pontuação são removidos).
+Uma busca retorna um grupo por título, não seis listas separadas. O agrupamento usa o grafo quando existe e, quando não existe, compara tipo, ano e similaridade de título normalizado (artigos, acentos e pontuação são removidos).
 
-A busca textual do FenixFlix é limitada ao catálogo em cache. A reprodução federada tenta primeiro os vínculos/diretos e, para outros provedores, pode pesquisar o título obtido do grafo ou do TMDB; configure `TMDB_API_KEY` ou `TMDB_BEARER` para descoberta de alternativas quando não houver metadados locais. FenixFlix é apenas uma das fontes selecionadas.
+A busca do FenixFlix é limitada ao catálogo em cache; o Veyra indexa apenas a amostra de páginas configurada. Para títulos fora dessas amostras, a reprodução federada ainda pode resolver diretamente por TMDB (FastCine e Veyra) ou pesquisar título/ano nos provedores. Configure `TMDB_API_KEY` ou `TMDB_BEARER` para descoberta de alternativas quando não houver metadados locais.
 
 ```powershell
 python -m kdkl_api buscar "matrix" --limite 10
@@ -131,7 +153,7 @@ GET /v1/busca?q=matrix&limite=10
 
 ### 4.2 Ficha fundida
 
-Reúne metadados dos provedores e, se configurado, do TMDB. Episódios de temporadas diferentes são consolidados por `(temporada, número)`. Divergências de título aparecem em `avisos`. Provedores com resolução direta (FenixFlix) entram em `diretos` mesmo sem vínculo.
+Reúne metadados dos provedores e, se configurado, do TMDB. Episódios de temporadas diferentes são consolidados por `(temporada, número)`. Divergências de título aparecem em `avisos`. Provedores com resolução direta (FenixFlix, FastCine e Veyra) entram em `diretos` mesmo sem vínculo.
 
 ```http
 GET /v1/titulo/tmdb/tv/1622?temporada=1
@@ -418,7 +440,47 @@ python -m kdkl_api disponibilidade --ids tmdb:movie:603,tmdb:tv:1622
 
 ## 8. API HTTP
 
-Todas as rotas devolvem JSON. Erros seguem o formato:
+### 8.1 API pública v2 (recomendada)
+
+Todas as respostas da v2 usam o envelope `data`/`error`/`meta`; `request_id` também é enviado no cabeçalho `X-Request-ID`. A versão aparece em `X-API-Version`. Consulte a especificação OpenAPI em `/v2/openapi.json` e o playground público em `/v2/docs`.
+
+| Método | Rota | Principais parâmetros |
+| --- | --- | --- |
+| GET | `/v2` | Índice do contrato e links para docs e legado. |
+| GET | `/v2/search` | `q` (2–200), `limit` (1–50), `cursor`, `type`, `include=availability`. |
+| GET | `/v2/media/{type}/{id}` | `season`, `include=availability,episodes,playback`. |
+| GET | `/v2/media/{type}/{id}/playback` | `season`, `episode`, `quality`, `audio`. |
+| GET | `/v2/media/{type}/{id}/availability` | `season`. |
+| GET | `/v2/resolve/{type}/{id}` | Ficha, disponibilidade e reprodução em uma chamada; aceita `season`, `episode`, `quality`, `audio`. |
+| GET | `/v2/health` | Saúde resumida; não testa URLs de stream. |
+| GET | `/v2/openapi.json` | OpenAPI 3.1; público mesmo quando a chave está ativada. |
+| GET | `/v2/docs` | Playground HTML; público mesmo quando a chave está ativada. |
+
+`type` é `movie` ou `tv`; `audio` pode ser `dublado`, `nacional`, `legendado` ou `original`. O cursor é opaco: envie exatamente `meta.next_cursor` para buscar a próxima página.
+
+O playback devolve `best` e uma lista `servers` com até 20 faixas web-ready ranqueadas, não apenas uma por provedor. Cada faixa tem identificador/rótulo neutro; o primeiro servidor é o principal. `expires_at` é um timestamp Unix em segundos ou `null`. URLs malformadas, assinaturas vencidas e faixas marcadas como `notWebReady` são descartadas antes de chegar ao contrato público. `verified`/`verification` refletem uma sonda HTTP, não uma garantia de reprodução ponta a ponta. As URLs continuam sendo de terceiros e podem expirar ou ficar indisponíveis depois da resposta.
+
+Exemplo:
+
+```bash
+curl "https://SUA-API/v2/media/movie/603/playback?quality=1080&audio=dublado"
+```
+
+```json
+{
+  "data": {
+    "best": {"id": "server-1", "name": "Servidor Principal", "primary": true, "url": "https://cdn.example/video.m3u8", "expires_at": 1796400000},
+    "servers": [{"id": "server-1", "name": "Servidor Principal", "primary": true}, {"id": "server-2", "name": "Servidor 1", "primary": false}],
+    "warnings": []
+  },
+  "error": null,
+  "meta": {"request_id": "a1b2c3d4e5f60708", "api_version": "2", "took_ms": 12.4}
+}
+```
+
+### 8.2 API privada v1 (compatibilidade)
+
+As rotas abaixo continuam devolvendo o formato legado. Erros seguem o formato:
 
 ```json
 {
@@ -463,9 +525,9 @@ Todas as rotas devolvem JSON. Erros seguem o formato:
 | GET | `/v1/backup` | Exporta grafo + histórico + preferências + favoritos. |
 | DELETE | `/v1/historico/{chave}` | Remove uma entrada. |
 
-### Autenticação da API privada
+### 8.3 Autenticação
 
-Defina `KDKL_CHAVE` para exigir uma chave nas rotas privadas `/v1/*` (o preflight CORS continua aberto). A fachada pública `/api/v1/*`, os health checks e o player `/embed/*` não recebem nem precisam dessa chave; o playback público usa um token HMAC curto emitido quando o player é carregado em iframe:
+Defina `KDKL_CHAVE` para exigir uma chave nas rotas privadas `/v1/*` e nos endpoints de dados da `/v2` (o preflight CORS continua aberto). `/v2/docs` e `/v2/openapi.json` continuam públicos. A fachada de embed `/api/v1/*`, os health checks de processo e o player `/embed/*` não recebem nem precisam dessa chave; o playback do embed usa um token HMAC curto emitido quando o player é carregado em iframe:
 
 ```http
 X-API-Key: minha-chave
@@ -663,13 +725,20 @@ Tudo é opcional. As variáveis de ambiente são lidas por `Configuracao.de_ambi
 | `KDKL_TIMEOUT_PROBE` | `6` | Timeout do teste de stream. |
 | `KDKL_BYTES_PROBE` | `1024` | Bytes lidos no `Range` do probe. |
 | `KDKL_SONDA_PRIVADA` | `0` | Permite testar streams em localhost/redes privadas. Mantenha desligado fora de testes locais. |
-| `KDKL_PREFERENCIA` | `carnavalflicks,pipocatube,zapptv,fenixflix` | Ordem de preferência no ranking. |
-| `KDKL_PROVEDORES` | Todos | Provedores ativos. |
+| `KDKL_PREFERENCIA` | `carnavalflicks,pipocatube,zapptv,fenixflix,fastcine,veyra` | Ordem de preferência no ranking. |
+| `KDKL_PROVEDORES` | Todos os seis | Provedores ativos. |
 | `KDKL_QUALIDADE` | `2160,1080,720,480` | Ordem inicial de qualidade quando ainda não há `preferencias.json`. |
 | `KDKL_AUDIO` | `dublado,nacional,legendado,original` | Ordem inicial de áudio quando ainda não há `preferencias.json`. |
 | `KDKL_EXIGIR_AUDIO` | `0` | Filtra faixas sem áudio na lista inicial. |
 | `KDKL_FENIX_DELAY` | `2.0` | Intervalo mínimo entre chamadas ao FenixFlix. |
 | `KDKL_FENIX_CACHE_TTL` | `21600` | TTL do catálogo FenixFlix em segundos (6 h). |
+| `KDKL_FASTCINE_HOST` | `https://addon.fastcine.cc` | Host do addon FastCine. |
+| `KDKL_FASTCINE_KEY` | chave pública padrão do addon | Chave do link FastCine; use a sua quando disponível. |
+| `KDKL_VEYRA_BASE` | `https://veyra.shardweb.app` | Host do addon Veyra. |
+| `KDKL_VEYRA_KEY` | chave pública padrão do addon | Chave do link Veyra; use a sua quando disponível. |
+| `KDKL_VEYRA_CONFIG` | `auto` | Slug de configuração Veyra. |
+| `KDKL_VEYRA_PAGINAS` | `1` | Páginas por catálogo indexadas pela busca local (1–10). |
+| `KDKL_VEYRA_CACHE_TTL` | `21600` | TTL do índice Veyra em segundos (6 h). |
 | `KDKL_CHAVE` | vazio | Exige `X-API-Key`/Bearer nas rotas privadas `/v1/*`. |
 | `KDKL_HOST` | `127.0.0.1` | Endereço de escuta. |
 | `KDKL_PORTA` | `8787` | Porta HTTP. |
@@ -701,6 +770,7 @@ As preferências salvas em `dados/preferencias.json` têm prioridade sobre `KDKL
 | `dados/zapptv_state.json` | Token guest, device ids e base do ZappTV. |
 | `dados/cache/tmdb/*.json` | Cache de respostas do TMDB (TTL de 24 h). |
 | `dados/cache/fenixflix_catalogo.json` | Catálogo FenixFlix em cache (TTL padrão de 6 h). |
+| `dados/cache/veyra_catalogo_*.json` | Amostras dos catálogos Veyra usadas pela busca (TTL padrão de 6 h). |
 
 O grafo inicial vem com **11 vínculos documentados** (9 de séries do CarnavalFlicks e 2 de filmes do PipocaTube). Eles são exemplos reais extraídos dos pacotes, não o catálogo completo. `sincronizar` importa também os mapas dos provedores e pode acrescentar entradas.
 
@@ -721,18 +791,18 @@ A suíte é offline: usa provedores falsos e um servidor em porta efêmera. Nenh
 python -m unittest discover -s kdkl_api/testes -t . -v
 ```
 
-Cobertura atual: **119 testes Python** offline de busca, fusão de metadados, temporadas, reprodução multi-provedor, URLs TMDB/IMDb, áudio, qualidade, preferências, favoritos, tokens HMAC, rate limit, saúde, player embed, segurança HTTP e rotas públicas/privadas.
+Cobertura atual: **139 testes Python** offline de busca, fusão de metadados, temporadas, reprodução/failover, expiração e validação de URLs, API pública v2, FastCine/Veyra com HTTP simulado, URLs TMDB/IMDb, áudio, qualidade, preferências, favoritos, tokens HMAC, rate limit, saúde, player embed e segurança HTTP.
 
 ### Testes do SDK Node.js
 
-São **6 testes** offline com `node:test`, sem dependências externas:
+São **7 testes** offline com `node:test`, sem dependências externas:
 
 ```powershell
 cd nodejs
 npm test
 ```
 
-Eles cobrem query/booleanos, autenticação, reprodução e servidores, POST/DELETE, erros HTTP, timeout e validação local.
+Eles cobrem query/booleanos, autenticação, reprodução e servidores, POST/DELETE, erros HTTP e `request_id` do contrato v2, timeout e validação local.
 
 ## 13. Limitações e segurança
 
@@ -742,6 +812,7 @@ Eles cobrem query/booleanos, autenticação, reprodução e servidores, POST/DEL
 - O token guest do ZappTV expira. O adaptador tenta renovar em `401/403`; se o estado estiver corrompido, remova `dados/zapptv_state.json` e tente de novo.
 - O FenixFlix é um addon Stremio sem busca textual e sem endpoint de progresso. A busca cobre o catálogo em cache; a reprodução e a ficha funcionam por TMDB ID direto. O catálogo é rotativo e pode devolver `streams: []`; os outros provedores são tentados por vínculos ou busca de título, mas cada catálogo pode falhar/estar indisponível.
 - O catálogo FenixFlix é limitado e as chamadas são espaçadas (2 s por padrão) para não sobrecarregar o serviço. Não faça varreduras em massa.
+- FastCine gera tokens temporários por chamada e a busca só funciona pelo catálogo próprio; Veyra não implementa busca textual e a descoberta cobre uma amostra configurável. URLs assinadas podem expirar e algumas faixas Veyra são `notWebReady`; o playback filtra as que não são apropriadas para navegador.
 - O grafo só conhece o que foi importado ou vinculado. Não existe enumeração completa do catálogo de cada serviço.
 - A API não faz bypass de DRM, não decifra conteúdo protegido além do envelope do próprio protocolo e não armazena credenciais de usuário.
 - **Proteja a API privada `/v1` com `KDKL_CHAVE` em produção.** O proxy do Render fornece TLS; a fachada pública `/api/v1` tem somente operações de leitura, rate limit por instância e playback com sessão HMAC temporária. O CORS `*` facilita o consumo público; restrinja `KDKL_EMBED_ALLOWED_ORIGINS` quando a incorporação tiver domínios conhecidos.

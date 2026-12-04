@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ..modelos import Referencia
 from ..registro import Registro
@@ -100,6 +101,31 @@ class TestBusca(BaseFusao):
             self.registro.busca.buscar("   ", incluir_tmdb=False)
 
 
+class TestSaude(BaseFusao):
+    def test_teste_reproducao_sonda_urls_de_midia_com_range(self):
+        entrada = self.registro.grafo.obter(603, "movie")
+        with (
+            patch.object(self.registro.grafo, "listar", return_value=[entrada]),
+            patch(
+                "kdkl_api.fusao.reproducao.sondar_url",
+                return_value={
+                    "ok": True,
+                    "status": 206,
+                    "tipo": "video/mp4",
+                    "latencia_ms": 12,
+                    "motivo": "ok",
+                },
+            ) as sonda,
+        ):
+            dados = self.registro.saude.teste_reproducao(limite=1)
+
+        self.assertEqual(dados["probe"], "http-range")
+        self.assertEqual(dados["total"], 2)
+        self.assertEqual(dados["ok"], 2)
+        self.assertEqual(sonda.call_count, 3)
+        self.assertTrue(all(item["probe"] == "http-range" for item in dados["resultados"]))
+
+
 class TestTitulo(BaseFusao):
     def test_fusao_de_metadados(self):
         dados = self.registro.titulos.detalhar(603, "movie", incluir_tmdb=False)
@@ -147,6 +173,25 @@ class TestReproducao(BaseFusao):
         self.assertEqual(dados["recomendada"]["qualidade"], 1080)
         self.assertEqual(dados["retomar"]["posicao"], 1200)
         self.assertTrue(all(f["pontuacao"] > 0 for f in dados["faixas"]))
+
+    def test_faixa_verificada_precede_qualidade_maior_que_falhou(self):
+        def sonda(url, **kwargs):
+            ok = "2160" not in url
+            return {
+                "ok": ok,
+                "status": 206 if ok else 403,
+                "tipo": "video/mp4",
+                "latencia_ms": 20,
+                "motivo": "ok" if ok else "http 403",
+            }
+
+        with patch("kdkl_api.fusao.reproducao.sondar_url", side_effect=sonda):
+            dados = self.registro.reproducao.tocar(
+                603, "movie", verificar=True, provedores="alfa,beta",
+            )
+        self.assertTrue(dados["recomendada"]["verificacao"]["ok"])
+        self.assertNotEqual(dados["recomendada"]["qualidade"], 2160)
+        self.assertTrue(any(faixa["qualidade"] == 2160 for faixa in dados["faixas"]))
 
     def test_busca_fontes_sem_vinculo_por_titulo_tmdb(self):
         self.registro.tmdb = _TMDBLookupFake()

@@ -150,6 +150,27 @@ export interface OpcoesSincronizacao {
   incluir_exemplos?: boolean;
 }
 
+export interface OpcoesBuscaV2 {
+  limit?: number;
+  limite?: number;
+  cursor?: string;
+  type?: TipoConteudo;
+  include?: string;
+}
+
+export interface OpcoesMidiaV2 {
+  season?: number;
+  include?: string;
+}
+
+export interface OpcoesPlaybackV2 {
+  season?: number;
+  episode?: number;
+  quality?: number;
+  qualidade?: number;
+  audio?: Audio;
+}
+
 export interface Favorito {
   tmdb_id: number;
   tipo?: TipoConteudo;
@@ -190,10 +211,11 @@ export interface Vinculo {
 }
 
 export class KdklError extends Error {
-  constructor(mensagem: string, opcoes?: { cause?: unknown; status?: number | null; code?: string | null; details?: unknown });
+  constructor(mensagem: string, opcoes?: { cause?: unknown; status?: number | null; code?: string | null; details?: unknown; requestId?: string | null });
   status: number | null;
   code: string | null;
   details: unknown;
+  requestId: string | null;
 }
 
 export class KdklHttpError extends KdklError {
@@ -222,6 +244,12 @@ export class KdklClient {
   servidores(tmdbId: number, tipo?: TipoConteudo, opcoes?: OpcoesReproducao): Promise<Servidor[]>;
   servidorPrincipal(tmdbId: number, tipo?: TipoConteudo, opcoes?: OpcoesReproducao): Promise<Servidor | null>;
   comparar(tmdbId: number, tipo?: TipoConteudo, opcoes?: OpcoesComparacao): Promise<Resposta>;
+  saudeV2(): Promise<Resposta>;
+  buscarV2(consulta: string, opcoes?: OpcoesBuscaV2): Promise<Resposta>;
+  midiaV2(tmdbId: number, tipo?: TipoConteudo, opcoes?: OpcoesMidiaV2): Promise<Resposta>;
+  playbackV2(tmdbId: number, tipo?: TipoConteudo, opcoes?: OpcoesPlaybackV2): Promise<Resposta>;
+  resolverV2(tmdbId: number, tipo?: TipoConteudo, opcoes?: OpcoesPlaybackV2): Promise<Resposta>;
+  openapiV2(): Promise<Resposta>;
   preferencias(): Promise<Resposta>;
   salvarPreferencias(preferencias: Record<string, unknown>): Promise<Resposta>;
   redefinirPreferencias(): Promise<Resposta>;

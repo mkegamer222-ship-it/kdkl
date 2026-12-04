@@ -236,7 +236,13 @@
     serverList.replaceChildren();
     currentStream = null;
     failedStreamIds.clear();
-    const safeStreams = Array.isArray(streams) ? streams.filter(item => item && item.url) : [];
+    const safeStreams = Array.isArray(streams) ? streams.filter(item => {
+      if (!item || !item.url) return false;
+      if (item.expires_at === null || item.expires_at === undefined || item.expires_at === "") return true;
+      const expiration = Number(item.expires_at);
+      return !Number.isFinite(expiration) || expiration * 1000 > Date.now() + 5000;
+    }) : [];
+    if (playbackData) playbackData.streams = safeStreams;
     serverPanel.hidden = safeStreams.length === 0;
     serverCount.textContent = safeStreams.length === 1 ? "1 fonte" : `${safeStreams.length} fontes`;
 

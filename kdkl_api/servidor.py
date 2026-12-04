@@ -14,6 +14,7 @@ from typing import Any
 
 from . import __version__
 from .api import APIPublica
+from .api_publica import DOCS_HTML, ENDPOINTS, RoteadorPublico
 from .config import Configuracao
 from .erros import (
     ErroAcessoNegado,
@@ -42,6 +43,8 @@ ROTAS_PUBLICAS = [
     ("GET", "/api/v1/embed/series/{tmdb_id}?season=1&episode=1", "gera embed para um episódio"),
     ("GET", "/api/v1/embed/{identifier}", "rota compatível para IDs TMDB/IMDb"),
     ("GET", "/api/v1/playback/{identifier}", "fontes; requer token emitido dentro do iframe"),
+    ("GET", "/v2/docs", "playground interativo da API v2"),
+    ("GET", "/v2/openapi.json", "especificação OpenAPI v2"),
     ("GET", "/embed/movie/{tmdb_id}", "player de filme; exige iframe"),
     ("GET", "/embed/series/{tmdb_id}?season=1&episode=1", "player de série; exige iframe"),
     ("GET", "/embed/{identifier}", "rota compatível do player; exige iframe"),
@@ -49,6 +52,13 @@ ROTAS_PUBLICAS = [
 
 ROTAS = [
     ("GET", "/v1/saude", "saude dos provedores + grafo"),
+    ("GET", "/v2", "índice da API pública v2"),
+    ("GET", "/v2/health", "estado resumido da API pública v2"),
+    ("GET", "/v2/search?q=termo", "busca federada paginada"),
+    ("GET", "/v2/media/{type}/{id}", "metadados, disponibilidade e seções opcionais"),
+    ("GET", "/v2/media/{type}/{id}/playback", "reprodução com fontes alternativas"),
+    ("GET", "/v2/media/{type}/{id}/availability", "cobertura agregada"),
+    ("GET", "/v2/resolve/{type}/{id}", "metadados + disponibilidade + reprodução"),
     ("GET", "/v1/saude/reproducao", "teste ponta a ponta em titulos multi-fonte"),
     ("GET", "/v1/provedores", "provedores, disponibilidade e cobertura"),
     ("GET", "/v1/estatisticas", "estatisticas gerais"),
@@ -142,6 +152,19 @@ class Manipulador(BaseHTTPRequestHandler):
             enviada = autorizacao[7:].strip()
         return hmac.compare_digest(enviada.encode("utf-8"), chave.encode("utf-8"))
 
+    def _roteador_v2(self) -> RoteadorPublico:
+        roteador = getattr(self.server, "roteador_publico", None)
+        if roteador is None:
+            roteador = RoteadorPublico(self.registro)
+            self.server.roteador_publico = roteador
+        return roteador
+
+    def _despachar_v2(self, metodo: str, caminho: str, consulta: dict[str, str]) -> None:
+        status, dados = self._roteador_v2().despachar(
+            metodo, caminho, consulta, self._request_id,
+        )
+        self._responder(status, dados, {"X-API-Version": "2"})
+
     def _cabecalhos(
         self, status: int, tamanho: int, extras: dict[str, str] | None = None,
     ) -> None:
@@ -158,7 +181,7 @@ class Manipulador(BaseHTTPRequestHandler):
         )
         self.send_header(
             "Access-Control-Expose-Headers",
-            "X-Request-ID, Content-Encoding, X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After",
+            "X-Request-ID, X-API-Version, Content-Encoding, X-RateLimit-Limit, X-RateLimit-Remaining, Retry-After",
         )
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("X-Request-ID", self._request_id or "sem-id")
@@ -189,7 +212,13 @@ class Manipulador(BaseHTTPRequestHandler):
         self._cabecalhos(status, len(corpo), extras)
         self.wfile.write(corpo)
 
-    def _responder_html(self, status: int, html: str, csp: str | None = None) -> None:
+    def _responder_html(
+        self,
+        status: int,
+        html: str,
+        csp: str | None = None,
+        extras: dict[str, str] | None = None,
+    ) -> None:
         corpo = html.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -200,6 +229,8 @@ class Manipulador(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Content-Security-Policy", csp or "default-src 'none'; frame-ancestors 'none'")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        for nome, valor in (extras or {}).items():
+            self.send_header(nome, valor)
         self.end_headers()
         self.wfile.write(corpo)
 
@@ -442,6 +473,65 @@ class Manipulador(BaseHTTPRequestHandler):
         try:
             caminho = self._caminho()
             consulta = self._consulta()
+
+            # O playground e o documento OpenAPI são públicos; os endpoints de
+            # dados da v2 continuam sujeitos a KDKL_CHAVE quando configurada.
+            if caminho == "/v2/docs":
+                if metodo != "GET":
+                    self._responder(
+                        405,
+                        {
+                            "data": None,
+                            "error": {
+                                "code": "method_not_allowed",
+                                "message": "método não permitido",
+                                "request_id": self._request_id,
+                            },
+                            "meta": {
+                                "request_id": self._request_id,
+                                "api_version": "2",
+                                "took_ms": 0.0,
+                            },
+                        },
+                        {"X-API-Version": "2", "Allow": "GET"},
+                    )
+                    return
+                self._responder_html(
+                    200,
+                    DOCS_HTML,
+                    csp=(
+                        "default-src 'self'; script-src 'unsafe-inline'; "
+                        "style-src 'unsafe-inline'; img-src data:; connect-src 'self'; "
+                        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+                    ),
+                    extras={"X-API-Version": "2"},
+                )
+                return
+            if caminho == "/v2/openapi.json":
+                self._despachar_v2(metodo, caminho, consulta)
+                return
+            if caminho == "/v2" or caminho.startswith("/v2/"):
+                if not self._autorizado(caminho):
+                    self._responder(
+                        401,
+                        {
+                            "data": None,
+                            "error": {
+                                "code": "unauthorized",
+                                "message": "informe X-API-Key ou Bearer",
+                                "request_id": self._request_id,
+                            },
+                            "meta": {
+                                "request_id": self._request_id,
+                                "api_version": "2",
+                                "took_ms": 0.0,
+                            },
+                        },
+                        {"X-API-Version": "2", "WWW-Authenticate": "Bearer"},
+                    )
+                    return
+                self._despachar_v2(metodo, caminho, consulta)
+                return
 
             if metodo == "GET" and caminho.startswith("/embed/"):
                 limite = self.public_api.limitador.verificar(self._ip_cliente())

@@ -153,6 +153,45 @@ test("erros HTTP preservam status, codigo e detalhes", async () => {
   });
 });
 
+test("API v2 preserva envelope, codigo e request id", async () => {
+  const pedidos = [];
+  await comServidor((req, res) => {
+    const url = new URL(req.url, "http://local");
+    pedidos.push({ caminho: url.pathname, query: Object.fromEntries(url.searchParams) });
+    if (url.pathname === "/v2/search") {
+      responderJson(res, 200, {
+        data: { items: [], query: "matrix" },
+        error: null,
+        meta: { request_id: "req-1", api_version: "2", total: 0 },
+      });
+      return;
+    }
+    responderJson(res, 404, {
+      data: null,
+      error: { code: "not_found", message: "mídia não encontrada", request_id: "req-2" },
+      meta: { request_id: "req-2", api_version: "2" },
+    });
+  }, async (baseUrl) => {
+    const cliente = new KdklClient({ baseUrl });
+    const busca = await cliente.buscarV2(" matrix ", { limit: 3, type: " movie ", include: "availability" });
+    assert.deepEqual(busca.data.items, []);
+    assert.equal(busca.meta.request_id, "req-1");
+    await assert.rejects(cliente.midiaV2(999999, "movie"), (erro) => {
+      assert.ok(erro instanceof KdklHttpError);
+      assert.equal(erro.status, 404);
+      assert.equal(erro.code, "not_found");
+      assert.equal(erro.message, "mídia não encontrada");
+      assert.equal(erro.requestId, "req-2");
+      return true;
+    });
+  });
+  assert.equal(pedidos[0].caminho, "/v2/search");
+  assert.equal(pedidos[0].query.q, "matrix");
+  assert.equal(pedidos[0].query.limit, "3");
+  assert.equal(pedidos[0].query.type, "movie");
+  assert.equal(pedidos[1].caminho, "/v2/media/movie/999999");
+});
+
 test("timeout e cancelamento usam erros proprios", async () => {
   const fetchQueNaoResponde = (entrada, init) => new Promise((resolve, reject) => {
     init.signal.addEventListener("abort", () => {
