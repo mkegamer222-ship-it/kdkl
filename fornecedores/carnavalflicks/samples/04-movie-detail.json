@@ -1,0 +1,707 @@
+{
+ "code": 200,
+ "msg": "OK",
+ "data": {
+  "id": 10262227602414184,
+  "title": "The Body",
+  "score": 8.1,
+  "movieType": 1,
+  "movieTypeName": "TV shows",
+  "coverHorizontalImage": "https://img2.fumdx.com/image/63ca70c11fbe79a542ccdeee08e82ad2cd2db69d.jpg",
+  "coverVerticalImage": "https://img2.fumdx.com/image/93d0c64ed2cf773da210f1cc34c3156ac2eacdc1.jpg",
+  "unlockPlayback": false,
+  "seasonDescription": "1 season",
+  "languages": [
+   "English",
+   "Português"
+  ],
+  "resolutionLabel": "FHD",
+  "audioLabel": "DUB",
+  "serverTime": 1794873298565,
+  "totalNumber": 8,
+  "rating": 0,
+  "briefIntroduction": "On Halloween night, an all-girls dance squad tumbles into Catholic guilt, unholy desires and ghostly visions when an initiation goes to hell.",
+  "publishTime": 1794391200000,
+  "tags": [
+   "Drama",
+   "Thriller"
+  ],
+  "countries": [
+   "United States"
+  ],
+  "isAuthorized": true,
+  "originalTitle": "",
+  "titbits": [
+   {
+    "id": "3337865753",
+    "name": "Trailer",
+    "videoCategory": 1,
+    "coverImage": "https://img2.fumdx.com/image/ef4883c78760f54b066a268c8c43d3f4d0862655.jpg"
+   }
+  ],
+  "directors": [
+   {
+    "id": 6703003613382656,
+    "name": "none"
+   }
+  ],
+  "actors": [
+   {
+    "id": 10262227602414185,
+    "name": "Kristina Bogic",
+    "avatar": "https://img2.fumdx.com/image/5f0159781e87a709a53bde12375b87a07820df12.jpg"
+   },
+   {
+    "id": 8817885826057216,
+    "name": "Geena Meszaros",
+    "avatar": "https://img2.fumdx.com/image/f724c7bdf8076cd5bc62f0f820eb8247.jpg"
+   },
+   {
+    "id": 10262227602447173,
+    "name": "Sara Boustany",
+    "avatar": "https://img2.fumdx.com/image/4bfbad68bab3b400ccdf26ce15c3be1d642c13aa.jpg"
+   },
+   {
+    "id": 6593975299097600,
+    "name": "Jackson Kelly",
+    "avatar": "https://img2.fumdx.com/image/564ad381bd3fdcf5cabcbab9f6ff772d.jpg"
+   },
+   {
+    "id": 6566932061432833,
+    "name": "Sofia Wylie",
+    "avatar": "https://img2.fumdx.com/image/e76158b36f2f904d5e809e67db8edd5a.jpg"
+   },
+   {
+    "id": 6675175030900738,
+    "name": "Shirley Chen",
+    "avatar": "https://img2.fumdx.com/image/b8dc2dd8e63776a60bdc2b8d93709299.jpg"
+   },
+   {
+    "id": 6657067629856768,
+    "name": "Louisa Krause",
+    "avatar": "https://img2.fumdx.com/image/9cab7dd812e212c87b7273e7464ba30d.jpg"
+   },
+   {
+    "id": 6566931655076864,
+    "name": "Nnamdi Asomugha",
+    "avatar": "https://img2.fumdx.com/image/d0710a59d6cb83ca3cc14f8331a02f7a.jpg"
+   },
+   {
+    "id": 9030930191760189,
+    "name": "Orlando Norman",
+    "avatar": "https://img2.fumdx.com/image/eb6b1f052fe390800ba4bd4bdb2af8f22a521e24.jpg"
+   },
+   {
+    "id": 6637308994570240,
+    "name": "Marcel Ruiz",
+    "avatar": "https://img2.fumdx.com/image/85872bb56ee4f37103066236e47796e0.jpg"
+   },
+   {
+    "id": 10296726380262497,
+    "name": "Gabriela Windey",
+    "avatar": "https://img2.fumdx.com/image/5dc0302bfb954796691a209b034f18a26c67424d.jpg"
+   },
+   {
+    "id": 8936468755568640,
+    "name": "Isabella Neuspiel",
+    "avatar": "https://img2.fumdx.com/image/a8d445f50a9044142534afb81f86eed2451a8677.jpg"
+   },
+   {
+    "id": 6631115844175872,
+    "name": "Sarah Abbott",
+    "avatar": "https://img2.fumdx.com/image/d59d84095fb9ebe91c8b1f8279b87419.jpg"
+   },
+   {
+    "id": 6609213407799297,
+    "name": "Emily Roman",
+    "avatar": "https://img2.fumdx.com/image/1b1cd22cefca934d2025fc8e6323fe20.jpg"
+   },
+   {
+    "id": 6592697525617665,
+    "name": "Michela Luci",
+    "avatar": "https://img2.fumdx.com/image/da3166491c99dcf3eafa5fc0d58b0f41.jpg"
+   },
+   {
+    "id": 10262227602611176,
+    "name": "Julia Lowe",
+    "avatar": "https://img2.fumdx.com/image/c0fd04dec409e9eb95d35bd1d7938a59.jpg"
+   },
+   {
+    "id": 6652368849881088,
+    "name": "Clare Coulter",
+    "avatar": "https://img2.fumdx.com/image/64e924aa4513f019a80d3667b2204bab.jpg"
+   },
+   {
+    "id": 6612752642648065,
+    "name": "Josh Cruddas",
+    "avatar": "https://img2.fumdx.com/image/c3cea8c7e5b5c39fd19b49409f1690eb.jpg"
+   }
+  ],
+  "episodes": [
+   {
+    "id": 10296727956993238,
+    "title": "Slutty God",
+    "number": 1,
+    "coverImage": "https://img2.fumdx.com/image/859abe08d7c835c828a2e29fd88824920ec22e44.jpg",
+    "duration": 3521,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 244958805,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 507754074,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 1606960399,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/404d915270919d299abd7f78c88aa07d43ead2b4/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/404d915270919d299abd7f78c88aa07d43ead2b4/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397665000
+   },
+   {
+    "id": 10296726779836402,
+    "title": "Jesus, Literally",
+    "number": 2,
+    "coverImage": "https://img2.fumdx.com/image/c9a71fb42926aed229f1f85cbaf0981d054d62c4.jpg",
+    "duration": 3173,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 206243887,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 414816404,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 1410244482,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/bc74a08465b469830f0c4d92c974514fac0ff87a/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/bc74a08465b469830f0c4d92c974514fac0ff87a/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397629000
+   },
+   {
+    "id": 10296729872938613,
+    "title": "Unholy Thoughts",
+    "number": 3,
+    "coverImage": "https://img2.fumdx.com/image/90309f17876cee73e59f0ef662a9dff97604a789.jpg",
+    "duration": 2800,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 197815617,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 420799852,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 1579693644,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/6473e8484a4647a9eeb04bc62e55eb1d6c654e2b/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/6473e8484a4647a9eeb04bc62e55eb1d6c654e2b/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397723000
+   },
+   {
+    "id": 10296729271023225,
+    "title": "I Saw Grace Franklin With The Devil",
+    "number": 4,
+    "coverImage": "https://img2.fumdx.com/image/e954a42b53828fb7cc8c2689a2b718d9859c39f9.jpg",
+    "duration": 3248,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 202517274,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 398446630,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 1427654453,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/2cd43b9b230a8970e80ce3b95c9dc45fba125112/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/2cd43b9b230a8970e80ce3b95c9dc45fba125112/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397705000
+   },
+   {
+    "id": 10296726387275403,
+    "title": "Faking It",
+    "number": 5,
+    "coverImage": "https://img2.fumdx.com/image/12e836032be587d94ded2e2302ef8aeae986f8ce.jpg",
+    "duration": 3459,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 209321197,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 393198983,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 3338672404,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/930debcd2084f81b38dddd16c54f9724f165c7e1/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/930debcd2084f81b38dddd16c54f9724f165c7e1/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397617000
+   },
+   {
+    "id": 10296730487207121,
+    "title": "Star Quality",
+    "number": 6,
+    "coverImage": "https://img2.fumdx.com/image/383a3f48854a40ae3b5349deac2d39fb52d3ac87.jpg",
+    "duration": 3265,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 231987968,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 483859336,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 3694959094,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/f3eb812155c233eaa0dba65ccf48dcf397a23ed6/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/f3eb812155c233eaa0dba65ccf48dcf397a23ed6/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397742000
+   },
+   {
+    "id": 10296738461431545,
+    "title": "Holy Trinity",
+    "number": 7,
+    "coverImage": "https://img2.fumdx.com/image/8ca344ff1fb53ec1e20f0a46f67ec82136b5c379.jpg",
+    "duration": 3655,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 231259905,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 465265436,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 1826855274,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/7769a9ae388f72866e74bee4012e3c353c4c744c/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/7769a9ae388f72866e74bee4012e3c353c4c744c/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794397986000
+   },
+   {
+    "id": 10296749695022537,
+    "title": "Coming Out",
+    "number": 8,
+    "coverImage": "https://img2.fumdx.com/image/fd3e04ead3543545db3b4a895035c77f15f6bc11.jpg",
+    "duration": 3479,
+    "videos": [
+     {
+      "resolution": 1,
+      "resolutionDescription": "SD 480P",
+      "size": 216295105,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 2,
+      "resolutionDescription": "HD 720P",
+      "size": 421968375,
+      "premiumProPermission": false
+     },
+     {
+      "resolution": 3,
+      "resolutionDescription": "FHD 1080P",
+      "size": 1489725142,
+      "premiumProPermission": true
+     }
+    ],
+    "playResolution": 2,
+    "mobileTrafficPlayResolution": 1,
+    "tracks": [
+     {
+      "languageId": 1003,
+      "languageName": "English",
+      "abbreviate": "en",
+      "isDefault": true,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 0
+     },
+     {
+      "languageId": 1024,
+      "languageName": "Português",
+      "abbreviate": "pt",
+      "isDefault": false,
+      "existIndividualVideo": false,
+      "order": 1,
+      "index": 1
+     }
+    ],
+    "subtitles": [
+     {
+      "languageId": 1003,
+      "abbreviate": "en",
+      "title": "English",
+      "url": "https://img2.fumdx.com/subtitle/baece24e0ce075193b861df6f88911e4ad0e8c1e/English.vtt",
+      "isDefault": true,
+      "isAI": 0
+     },
+     {
+      "languageId": 1024,
+      "abbreviate": "pt",
+      "title": "Português",
+      "url": "https://img2.fumdx.com/subtitle/baece24e0ce075193b861df6f88911e4ad0e8c1e/Português (Brasil).vtt",
+      "isDefault": false,
+      "isAI": 0
+     }
+    ],
+    "onlineTime": 1794398328000
+   }
+  ],
+  "seasonNumber": 1,
+  "updateNumber": 8,
+  "watchCount": 1298,
+  "commentTotal": 35,
+  "previewTime": 600,
+  "seasons": [
+   {
+    "movieId": 10262227602414184,
+    "number": 1,
+    "description": "Season 1",
+    "isCurrent": true
+   }
+  ],
+  "countryIds": [
+   4933323088090112
+  ],
+  "tagIds": [
+   1004,
+   1005
+  ]
+ }
+}

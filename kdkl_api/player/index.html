@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080d15">
+  <title>KDKL Player</title>
+  <link rel="stylesheet" href="/assets/player.css">
+</head>
+<body>
+  <main class="player" id="player-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="KDKL Player">
+        <span class="brand-mark">K</span>
+        <span class="brand-copy"><strong>KDKL</strong><small>PLAYER</small></span>
+      </div>
+      <div class="secure-label"><span class="pulse"></span> PLAYER EMBED</div>
+    </header>
+
+    <section class="screen" aria-label="Área de reprodução">
+      <video id="video" controls playsinline preload="metadata" aria-label="Reprodutor de vídeo"></video>
+      <div class="loading-layer" id="loading" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <strong id="loading-title">Preparando o player</strong>
+        <span id="loading-message">Procurando uma fonte disponível…</span>
+      </div>
+      <div class="error-layer" id="error" role="alert" hidden>
+        <span class="error-icon" aria-hidden="true">!</span>
+        <strong id="error-title">Não foi possível carregar o vídeo</strong>
+        <span id="error-message">Tente novamente ou escolha outro servidor.</span>
+        <button id="retry" class="retry-button" type="button">Tentar novamente</button>
+      </div>
+      <div class="screen-badge" id="screen-badge">KDKL · STREAM</div>
+    </section>
+
+    <section class="media-info" aria-live="polite">
+      <div class="media-heading">
+        <div>
+          <p class="eyebrow" id="media-kind">REPRODUÇÃO SEGURA</p>
+          <h1 id="media-title">Carregando conteúdo</h1>
+          <p class="media-subtitle" id="media-subtitle">A conexão do player é protegida por sessão temporária.</p>
+        </div>
+        <div class="media-meta" id="media-meta" hidden></div>
+      </div>
+
+      <div class="server-panel" id="server-panel" hidden>
+        <div class="server-title-row">
+          <div>
+            <p class="eyebrow">FONTES DISPONÍVEIS</p>
+            <h2>Escolha um servidor</h2>
+          </div>
+          <span class="server-count" id="server-count"></span>
+        </div>
+        <div class="server-list" id="server-list" role="list"></div>
+      </div>
+
+      <footer class="footer">
+        <span>Use somente fontes e conteúdos que você tem autorização para acessar.</span>
+        <span class="footer-status"><i></i> KDKL API</span>
+      </footer>
+    </section>
+  </main>
+
+  <script nonce="{{NONCE}}">window.KDKL_PLAYER = {{PLAYER_CONFIG}};</script>
+  <script src="/assets/hls.min.js" defer></script>
+  <script src="/assets/player.js" defer></script>
+</body>
+</html>

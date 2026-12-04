@@ -1,0 +1,9 @@
+{
+ "exists": true,
+ "id": 16452,
+ "type": "filme",
+ "poster": "https://image.tmdb.org/t/p/w500/m0ehGErq8GTLK4WZxaq9QLGAR3u.jpg",
+ "title": "A Odisseia",
+ "synopsis": "Acompanhe o rei grego Odisseu em sua perigosa jornada de 20 anos para voltar a Ítaca após a Guerra de Troia, enfrentando monstros e deuses enquanto sua esposa Penélope resiste em seu reino.",
+ "player_url": "/player/player.php?id=16452&type=filme"
+}

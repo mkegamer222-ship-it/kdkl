@@ -1,0 +1,214 @@
+{
+ "code": 200,
+ "msg": "OK",
+ "data": [
+  {
+   "id": 10262227602414184,
+   "title": "The Body",
+   "score": 8.1,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/63ca70c11fbe79a542ccdeee08e82ad2cd2db69d.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/93d0c64ed2cf773da210f1cc34c3156ac2eacdc1.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "1 season",
+   "languages": [
+    "English",
+    "Português"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298010,
+   "rating": 0
+  },
+  {
+   "id": 10270942843672777,
+   "title": "City of God: The Fight Rages On",
+   "score": 7.2,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/718c8931-b957-4e11-baf1-fd4c42f0cfe9.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/395e9c05-a133-4f7b-9be8-85f5e0f9bd24.jpeg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 2",
+   "languages": [
+    "Português"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298011,
+   "rating": 16
+  },
+  {
+   "id": 7539010541666304,
+   "title": "Supernatural",
+   "score": 8.7,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/142d37769eb7c53132ffe076619c6091e7683997.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/142d37769eb7c53132ffe076619c6091e7683997.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 15",
+   "languages": [
+    "Português"
+   ],
+   "resolutionLabel": "HD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298012,
+   "rating": 16
+  },
+  {
+   "id": 7598995815415808,
+   "title": "The Mentalist",
+   "score": 8.4,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/8c1c8b4c9c80ab213a32bab8d970f6071821c51d.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/8c1c8b4c9c80ab213a32bab8d970f6071821c51d.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 7",
+   "languages": [
+    "Português",
+    "English"
+   ],
+   "resolutionLabel": "HD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298013,
+   "rating": 14
+  },
+  {
+   "id": 10214261467440186,
+   "title": "Love in Disguise",
+   "score": 8.0,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/98016a0228b47146271d8569960c5acf289b441e.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/98016a0228b47146271d8569960c5acf289b441e.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "1 season",
+   "languages": [
+    "Português",
+    "Korean"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298014,
+   "rating": 0
+  },
+  {
+   "id": 7559202364571648,
+   "title": "The Vampire Diaries",
+   "score": 8.5,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/0b2e5e65ba3763b40f1e15a0ab45186251912fe8.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/0b2e5e65ba3763b40f1e15a0ab45186251912fe8.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 8",
+   "languages": [
+    "Português"
+   ],
+   "resolutionLabel": "HD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298014,
+   "rating": 16
+  },
+  {
+   "id": 10262288266206033,
+   "title": "Dexter: Resurrection",
+   "score": 9.0,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/ea7e031458003d50d687e84fe47196cdc2b17056.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/ea7e031458003d50d687e84fe47196cdc2b17056.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 2",
+   "languages": [
+    "Português",
+    "English"
+   ],
+   "memberLevel": 1,
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "lastEpisodeCount": 1,
+   "countdownHour": 24,
+   "countdownHourNew": 12,
+   "serverTime": 1794873298015,
+   "rating": 18
+  },
+  {
+   "id": 10174398787490382,
+   "title": "Black Clover",
+   "score": 8.2,
+   "movieType": 5,
+   "movieTypeName": "Anime",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/afc2cfd3e07ca8f158bfbeb374524642aa19c06e.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/c1c4b335-d9fc-4ab9-ae5b-df473f8ebf35.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 5",
+   "languages": [
+    "Japanese",
+    "Português"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298016,
+   "rating": 12
+  },
+  {
+   "id": 6639294692345856,
+   "title": "Money Heist",
+   "score": 8.3,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/0c84702229804a13d437784b98ae110e.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/3cea7d12475c919ac907f36264f217cb.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 5",
+   "languages": [
+    "Spanish",
+    "English",
+    "Português"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298017,
+   "rating": 16
+  },
+  {
+   "id": 10018795280551248,
+   "title": "MobLand",
+   "score": 8.3,
+   "movieType": 1,
+   "movieTypeName": "TV shows",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/12eab2fb946fcc2d894bf6c61001d595e847d7eb.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/12eab2fb946fcc2d894bf6c61001d595e847d7eb.jpg",
+   "unlockPlayback": false,
+   "seasonDescription": "Season 2",
+   "languages": [
+    "Português",
+    "English"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298018,
+   "rating": 16
+  },
+  {
+   "id": 10298522514765460,
+   "title": "Suzane Von Richthofen: O Que o Tempo Não Apaga",
+   "movieType": 2,
+   "movieTypeName": "Movies",
+   "coverHorizontalImage": "https://img2.fumdx.com/image/61458a4e85a4081df9ae60c66b41665bcbc0726c.jpg",
+   "coverVerticalImage": "https://img2.fumdx.com/image/61458a4e85a4081df9ae60c66b41665bcbc0726c.jpg",
+   "unlockPlayback": false,
+   "languages": [
+    "Português"
+   ],
+   "resolutionLabel": "FHD",
+   "audioLabel": "DUB",
+   "serverTime": 1794873298018,
+   "rating": 0
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "service": "TMDB API v3",
+ "baseUrl": "https://api.themoviedb.org/3",
+ "docs": "https://developer.themoviedb.org/reference/intro/getting-started",
+ "auth": {
+  "v3_key": "TMDB_API_KEY enviado como query api_key",
+  "v4_token": "TMDB_ACCESS_TOKEN enviado como header Authorization: Bearer"
+ },
+ "images": {
+  "baseUrl": "https://image.tmdb.org/t/p/",
+  "sizes": {
+   "poster": [
+    "w92",
+    "w185",
+    "w342",
+    "w500",
+    "original"
+   ],
+   "backdrop": [
+    "w300",
+    "w780",
+    "w1280",
+    "original"
+   ]
+  }
+ },
+ "usedByThisPackage": [
+  {
+   "path": "/search/movie",
+   "method": "GET",
+   "params": [
+    "query",
+    "year",
+    "language",
+    "include_adult",
+    "page"
+   ],
+   "usedFor": "candidatos para títulos do tipo movie"
+  },
+  {
+   "path": "/search/tv",
+   "method": "GET",
+   "params": [
+    "query",
+    "first_air_date_year",
+    "language",
+    "include_adult",
+    "page"
+   ],
+   "usedFor": "candidatos para títulos do tipo tv"
+  },
+  {
+   "path": "/movie/{movie_id}",
+   "method": "GET",
+   "params": [
+    "language",
+    "append_to_response"
+   ],
+   "usedFor": "detalhe do filme (genres, production_countries, imdb_id via external_ids)"
+  },
+  {
+   "path": "/tv/{series_id}",
+   "method": "GET",
+   "params": [
+    "language",
+    "append_to_response"
+   ],
+   "usedFor": "detalhe da série (first_air_date, origin_country, genres)"
+  },
+  {
+   "path": "/movie/{movie_id}/external_ids",
+   "method": "GET",
+   "params": [],
+   "usedFor": "imdb_id do filme (reforço de confiança)"
+  },
+  {
+   "path": "/tv/{series_id}/external_ids",
+   "method": "GET",
+   "params": [],
+   "usedFor": "imdb_id/tvdb_id da série"
+  },
+  {
+   "path": "/find/{external_id}",
+   "method": "GET",
+   "params": [
+    "external_source",
+    "language"
+   ],
+   "usedFor": "busca reversa por imdb_id (external_source=imdb_id)"
+  },
+  {
+   "path": "/tv/{series_id}/season/{season_number}",
+   "method": "GET",
+   "params": [
+    "language"
+   ],
+   "usedFor": "temporada (kind tv_season)"
+  },
+  {
+   "path": "/tv/{series_id}/season/{season_number}/episode/{episode_number}",
+   "method": "GET",
+   "params": [
+    "language"
+   ],
+   "usedFor": "episódio (kind tv_episode)"
+  }
+ ],
+ "notes": [
+  "Nenhuma rota do app devolve tmdbId; o vínculo é construído pelo pacote (índice local + casamento).",
+  "TMDB limita ~50 req/s por chave; o cliente usa 3 req/s por padrão e cache em disco.",
+  "Respostas ficam em cache: busca 7 dias, detalhes 30 dias (configurável por env)."
+ ]
+}

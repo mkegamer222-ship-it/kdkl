@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-24T01:00:00-03:00",
+  "entries": {
+    "movie:603": {
+      "media_type": "movie",
+      "tmdb_id": 603,
+      "content_id": 5113,
+      "kind": "filme",
+      "title": "Matrix",
+      "year": 1999,
+      "poster": "https://image.tmdb.org/t/p/w500/lDqMDI3xpbB9UQRyeXfei0MXhqb.jpg",
+      "verified": true,
+      "verified_by": "SECURE_CONFIG.tmdbId",
+      "manual": false,
+      "resolved_at": "2026-11-24T01:00:00-03:00",
+      "updated_at": "2026-11-24T01:00:00-03:00"
+    },
+    "tv:60108": {
+      "media_type": "tv",
+      "tmdb_id": 60108,
+      "content_id": 17855,
+      "kind": "serie",
+      "title": "Pé na Cova",
+      "year": 2013,
+      "poster": "https://image.tmdb.org/t/p/w500/6RxC6dBYFPyP2GUQPCT5YTT5h8j.jpg",
+      "verified": true,
+      "verified_by": "SECURE_CONFIG.tmdbId",
+      "manual": false,
+      "resolved_at": "2026-11-24T01:00:00-03:00",
+      "updated_at": "2026-11-24T01:00:00-03:00"
+    }
+  }
+}

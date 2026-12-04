@@ -1,0 +1,2005 @@
+{
+ "app": {
+  "package": "com.extremelyexcited.carnavalflicks",
+  "name": "CarnavalFlicks",
+  "versionName": "2.1.3",
+  "versionCode": 159,
+  "channel": "BRGoogle9",
+  "appMarket": "Google",
+  "sdkNamespace": "com.gxgx.daqiandy",
+  "nativeLib": "libbasedqso.so"
+ },
+ "transport": {
+  "baseHosts": {
+   "pro": [
+    "api.hcxoc.com",
+    "api.blxoc.com"
+   ],
+   "pro_backup": [
+    "api.fbzow.com",
+    "api.hlufk.com",
+    "api.fklou.com",
+    "api.tkwow.com"
+   ],
+   "uat": [
+    "api.funtcy.com"
+   ],
+   "dev": [
+    "api.xxbbc.com"
+   ],
+   "scheme": "https"
+  },
+  "securityKey": {
+   "endpoint": "GET /v0.1/system/getSecurityKey/1",
+   "responseField": "data",
+   "example": "ZkpBVG0qa2dmSg==",
+   "length": "10 bytes em base64"
+  },
+  "encryption": {
+   "algorithm": "AES/CBC/PKCS5Padding",
+   "key": "base64decode(securityKey) + \"T!BgJB\"",
+   "keyBytes": 16,
+   "iv": "mesma chave (16 bytes)",
+   "bodyEncoding": "base64",
+   "plaintextDetection": "se o corpo começa com '{' é JSON puro",
+   "nativeSecret": "T!BgJB (DqNativeSignUtil.signKeyFromJNI, libbasedqso.so)",
+   "otherNativeSecrets": [
+    "T!BgJBAppSf",
+    "hecQmcWkufMbEsBf"
+   ]
+  },
+  "headers": {
+   "GET": [
+    "User-Agent",
+    "Accept-Encoding"
+   ],
+   "POST": [
+    "version",
+    "clientType",
+    "deviceId",
+    "guid",
+    "channel",
+    "timestamp",
+    "nonce",
+    "Content-Type",
+    "sign?",
+    "Authorization?"
+   ]
+  },
+  "commonQuery": [
+   "clientType=1",
+   "packageName",
+   "channel",
+   "lang"
+  ],
+  "sign": {
+   "applies": "somente POST com body e usuário logado",
+   "header": "sign",
+   "steps": [
+    "TreeMap com todos os campos de 1 nível do JSON (objetos -> JSON)",
+    "apikey = rotaciona uid: uid[len-n:] + uid[:12-n], n=(soma_digitos(uid)+1)%8",
+    "adiciona apikey, nonce, timestamp",
+    "concatena k=v& em ordem alfabética, descarta vazio/null, remove & final",
+    "sign = md5_hex(base).toLowerCase()"
+   ],
+   "apkSignKey": "SHA1 do certificado de assinatura (maiúsculo, sem ':') = EF065B5FAE726B732BD8FEF18DDEBCEAB865583F"
+  },
+  "envelope": {
+   "code": "int (200 ok, 400 param, 401 auth, 500 negócio)",
+   "msg": "string",
+   "data": "T"
+  }
+ },
+ "services": {
+  "film-api": [
+   {
+    "path": "film-api/v2.0.4/bannerlocation/getById",
+    "method": "GET",
+    "url": "/film-api/v2.0.4/bannerlocation/getById",
+    "query": [
+     "id"
+    ]
+   },
+   {
+    "path": "film-api/v1.3.0/banner/getConfigs",
+    "method": "GET",
+    "url": "/film-api/v1.3.0/banner/getConfigs"
+   },
+   {
+    "path": "film-api/v1.9.8/banner/getMultipleBannerByClientAndLocation",
+    "method": "GET",
+    "url": "/film-api/v1.9.8/banner/getMultipleBannerByClientAndLocation",
+    "queryMap": true,
+    "note": "Banners por cliente/localização."
+   },
+   {
+    "path": "film-api/v2.0.4/bannerlocation/getByIds",
+    "method": "GET",
+    "url": "/film-api/v2.0.4/bannerlocation/getByIds",
+    "query": [
+     "ids"
+    ]
+   },
+   {
+    "path": "film-api/v1.8.6/banner/batchClick",
+    "method": "POST",
+    "url": "/film-api/v1.8.6/banner/batchClick",
+    "body": "BannerClickListBody"
+   },
+   {
+    "path": "film-api/v1.8.2/movie/getMovieTotalInfo",
+    "method": "GET",
+    "url": "/film-api/v1.8.2/movie/getMovieTotalInfo",
+    "query": [
+     "movieId"
+    ]
+   },
+   {
+    "path": "film-api/v0.1/movie/getByMovieWorker",
+    "method": "GET",
+    "url": "/film-api/v0.1/movie/getByMovieWorker",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v0.1/category/getCategoryById",
+    "method": "GET",
+    "url": "/film-api/v0.1/category/getCategoryById",
+    "query": [
+     "categoryId",
+     "clientType",
+     "mode",
+     "rating",
+     "appMarket"
+    ],
+    "note": "Metadados de uma categoria."
+   },
+   {
+    "path": "film-api/v1.8.6/movieunlock/getStatus",
+    "method": "POST",
+    "url": "/film-api/v1.8.6/movieunlock/getStatus",
+    "body": "FilmUnlockState1Body",
+    "note": "Verificação de bloqueio por episódio (notUnlockedEpisodeIds)."
+   },
+   {
+    "path": "film-api/v1.9.7/movie/getMovieTagRank",
+    "method": "GET",
+    "url": "/film-api/v1.9.7/movie/getMovieTagRank",
+    "queryMap": true,
+    "note": "Ranking por tag."
+   },
+   {
+    "path": "film-api/v2.1.1/category/home2",
+    "method": "GET",
+    "url": "/film-api/v2.1.1/category/home2",
+    "queryMap": true,
+    "note": "HOME do catálogo (blocos/banners/linhas)."
+   },
+   {
+    "path": "film-api/v0.1/comment/detailt",
+    "method": "POST",
+    "url": "/film-api/v0.1/comment/detailt",
+    "body": "CommentDetailBody"
+   },
+   {
+    "path": "film-api/v2.1.1/system/domain/reportTestResult",
+    "method": "POST",
+    "url": "/film-api/v2.1.1/system/domain/reportTestResult",
+    "body": "DomainMonitorResult",
+    "note": "Telemetria do teste de domínio."
+   },
+   {
+    "path": "film-api/v0.1/movie/getSearchTips",
+    "method": "GET",
+    "url": "/film-api/v0.1/movie/getSearchTips"
+   },
+   {
+    "path": "film-api/v0.1/commentThumbsUpLog/save",
+    "method": "POST",
+    "url": "/film-api/v0.1/commentThumbsUpLog/save",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-api/v2.1.2/movie/searchByKeyword",
+    "method": "GET",
+    "url": "/film-api/v2.1.2/movie/searchByKeyword",
+    "queryMap": true,
+    "note": "Busca por palavra-chave."
+   },
+   {
+    "path": "film-api/v1.8.0/movievideo/report",
+    "method": "POST",
+    "url": "/film-api/v1.8.0/movievideo/report",
+    "body": "MovieVideoErrorBody",
+    "note": "Reporte de erro de reprodução."
+   },
+   {
+    "path": "film-api/v0.1/movie/getTitbitsVideo",
+    "method": "GET",
+    "url": "/film-api/v0.1/movie/getTitbitsVideo",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v0.1/movielibrary/get",
+    "method": "POST",
+    "url": "/film-api/v0.1/movielibrary/get",
+    "body": "LibraryBody"
+   },
+   {
+    "path": "film-api/v2.0.0/movie/getSearchRank",
+    "method": "GET",
+    "url": "/film-api/v2.0.0/movie/getSearchRank",
+    "query": [
+     "clientType",
+     "mode",
+     "rating",
+     "secure",
+     "contentLang",
+     "appMarket"
+    ],
+    "note": "Ranking de buscas."
+   },
+   {
+    "path": "film-api/v2.0.8/movie/getRecommendMovie",
+    "method": "POST",
+    "url": "/film-api/v2.0.8/movie/getRecommendMovie",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-api/v1.8.2/movieworker/searchByKeywordAndHighLight",
+    "method": "GET",
+    "url": "/film-api/v1.8.2/movieworker/searchByKeywordAndHighLight",
+    "query": [
+     "keyword",
+     "channel"
+    ]
+   },
+   {
+    "path": "film-api/v0.1/comment/save",
+    "method": "POST",
+    "url": "/film-api/v0.1/comment/save",
+    "body": "SaveFilmCommentBody"
+   },
+   {
+    "path": "film-api/v1.8.0/movievideo/batchReport",
+    "method": "POST",
+    "url": "/film-api/v1.8.0/movievideo/batchReport",
+    "body": "MovieVideoErrorListBody"
+   },
+   {
+    "path": "film-api/v1.9.7/movie/getMovieTypeTagRank",
+    "method": "GET",
+    "url": "/film-api/v1.9.7/movie/getMovieTypeTagRank",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.2.0/movieunlock/unlock",
+    "method": "POST",
+    "url": "/film-api/v1.2.0/movieunlock/unlock",
+    "body": "FilmUnlockBody",
+    "note": "Desbloqueio por compartilhamento."
+   },
+   {
+    "path": "film-api/v2.0.5/comment/list",
+    "method": "GET",
+    "url": "/film-api/v2.0.5/comment/list",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.1.0/movie/getScoreDetail",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/movie/getScoreDetail",
+    "query": [
+     "movieId"
+    ]
+   },
+   {
+    "path": "film-api/v0.1/movielibrary/deleteByMovieId",
+    "method": "POST",
+    "url": "/film-api/v0.1/movielibrary/deleteByMovieId",
+    "body": "LibraryStateBody"
+   },
+   {
+    "path": "film-api/v0.1/movielibrary/getStatus",
+    "method": "POST",
+    "url": "/film-api/v0.1/movielibrary/getStatus",
+    "body": "LibraryStateListBody"
+   },
+   {
+    "path": "film-api/v0.1/comment/uploadImage",
+    "method": "POST",
+    "url": "/film-api/v0.1/comment/uploadImage",
+    "body": "RequestBody"
+   },
+   {
+    "path": "film-api/v0.1/category/click",
+    "method": "POST",
+    "url": "/film-api/v0.1/category/click",
+    "body": "ClickTypeBody"
+   },
+   {
+    "path": "film-api/v2.0.6/usermovie/getAdUnlockStatus",
+    "method": "POST",
+    "url": "/film-api/v2.0.6/usermovie/getAdUnlockStatus",
+    "body": "FilmAdUnLockBody",
+    "note": "Status de desbloqueio por anúncio (adEnable/leftCount)."
+   },
+   {
+    "path": "film-api/v2.0.7/banner/getBannerByClientAndLocation",
+    "method": "GET",
+    "url": "/film-api/v2.0.7/banner/getBannerByClientAndLocation",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.7.0/movie/getByPremium",
+    "method": "GET",
+    "url": "/film-api/v1.7.0/movie/getByPremium",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.9.8/movie/searchByAiAndHighLight",
+    "method": "GET",
+    "url": "/film-api/v1.9.8/movie/searchByAiAndHighLight",
+    "queryMap": true,
+    "note": "Busca por IA (semântica)."
+   },
+   {
+    "path": "film-api/v1.7.1/movie/getListByTag",
+    "method": "GET",
+    "url": "/film-api/v1.7.1/movie/getListByTag",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.7.1/moviedailystatistics/report",
+    "method": "POST",
+    "url": "/film-api/v1.7.1/moviedailystatistics/report",
+    "body": "ReportFilmDataBody",
+    "note": "Estatística diária (play/share)."
+   },
+   {
+    "path": "film-api/v1.9.8/movie/likeAiSearch",
+    "method": "POST",
+    "url": "/film-api/v1.9.8/movie/likeAiSearch",
+    "body": "SearchAiLikeBody"
+   },
+   {
+    "path": "film-api/v2.0.7/banner/getBannersByClientAndLocation",
+    "method": "GET",
+    "url": "/film-api/v2.0.7/banner/getBannersByClientAndLocation",
+    "query": [
+     "clientType",
+     "locationIds",
+     "packageName",
+     "version",
+     "secure"
+    ]
+   },
+   {
+    "path": "film-api/v2.1.1/category/dislike",
+    "method": "POST",
+    "url": "/film-api/v2.1.1/category/dislike",
+    "body": "CategoryDislikeBody"
+   },
+   {
+    "path": "film-api/v2.1.2/movie/searchByKeywordAndHighLight",
+    "method": "GET",
+    "url": "/film-api/v2.1.2/movie/searchByKeywordAndHighLight",
+    "query": [
+     "keyword",
+     "mode",
+     "rating",
+     "appMarket",
+     "secure",
+     "contentLang"
+    ],
+    "note": "Busca com destaque de termos."
+   },
+   {
+    "path": "film-api/v1.1.0/movie/getMovieBySearchCondition",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/movie/getMovieBySearchCondition",
+    "query": [
+     "page",
+     "mode",
+     "rating",
+     "secure",
+     "contentLang",
+     "size",
+     "clientType",
+     "packageName",
+     "appMarket"
+    ],
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.9.8/banner/getBannersWithRate",
+    "method": "GET",
+    "url": "/film-api/v1.9.8/banner/getBannersWithRate",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.8.2/movieworker/searchByKeyword",
+    "method": "GET",
+    "url": "/film-api/v1.8.2/movieworker/searchByKeyword",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v2.0.7/movie/getVideo2",
+    "method": "POST",
+    "url": "/film-api/v2.0.7/movie/getVideo2",
+    "body": "HashMap",
+    "note": "REPRODUÇÃO principal (Map<String,String>) -> videoUrl HLS + flags de verificação."
+   },
+   {
+    "path": "film-api/v1.1.0/moviereport/create",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/moviereport/create",
+    "body": "RequestBody"
+   },
+   {
+    "path": "film-api/v2.0.7/movie/getVideo",
+    "method": "POST",
+    "url": "/film-api/v2.0.7/movie/getVideo",
+    "body": "VideoBody",
+    "note": "REPRODUÇÃO legada (body tipado VideoBody)."
+   },
+   {
+    "path": "film-api/v2.0.6/usermovie/adUnlock",
+    "method": "POST",
+    "url": "/film-api/v2.0.6/usermovie/adUnlock",
+    "body": "FilmAdUnLockBody",
+    "note": "Consome um desbloqueio por anúncio."
+   },
+   {
+    "path": "film-api/v1.2.0/moviesource/apply",
+    "method": "POST",
+    "url": "/film-api/v1.2.0/moviesource/apply",
+    "body": "MovieSourceApplyBody"
+   },
+   {
+    "path": "film-api/v2.0.8/movie/getSearchCondition",
+    "method": "GET",
+    "url": "/film-api/v2.0.8/movie/getSearchCondition",
+    "query": [
+     "clientType"
+    ]
+   },
+   {
+    "path": "film-api/v2.1.2/movie",
+    "method": "GET",
+    "url": "/film-api/v2.1.2/movie",
+    "queryMap": true,
+    "note": "DETALHE: temporadas, episódios, resoluções, áudios, legendas, prévia."
+   },
+   {
+    "path": "film-api/v0.1/movielibrary/getStatusByMovieId",
+    "method": "POST",
+    "url": "/film-api/v0.1/movielibrary/getStatusByMovieId",
+    "body": "LibraryStateBody"
+   },
+   {
+    "path": "film-api/v1.1.0/movie/getGuess",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/movie/getGuess",
+    "body": "UserLikeBody"
+   },
+   {
+    "path": "film-api/v0.1/category/getCategoryContent",
+    "method": "GET",
+    "url": "/film-api/v0.1/category/getCategoryContent",
+    "queryMap": true,
+    "note": "Conteúdo paginado de uma categoria."
+   },
+   {
+    "path": "film-api/v1.7.1/movie/getTags",
+    "method": "GET",
+    "url": "/film-api/v1.7.1/movie/getTags",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.2.0/movieunlock/getShareDetail",
+    "method": "POST",
+    "url": "/film-api/v1.2.0/movieunlock/getShareDetail",
+    "body": "FilmUnlockDetailBody",
+    "note": "Detalhe do desbloqueio por compartilhamento."
+   },
+   {
+    "path": "film-api/v2.0.5/comment/list",
+    "method": "POST",
+    "url": "/film-api/v2.0.5/comment/list",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-api/v1.1.0/movie/getLanguages",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/movie/getLanguages",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v2.0.8/movie/getRecommendMovie",
+    "method": "GET",
+    "url": "/film-api/v2.0.8/movie/getRecommendMovie",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v0.1/searchhistory/add",
+    "method": "POST",
+    "url": "/film-api/v0.1/searchhistory/add",
+    "body": "SaveSearchHistoryBody"
+   },
+   {
+    "path": "film-api/v1.1.0/moviecommentreport/create",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/moviecommentreport/create",
+    "body": "FilmCommentReportBody"
+   },
+   {
+    "path": "film-api/v1.7.0/moviedownloadhistory/getUserDownloadDetail",
+    "method": "POST",
+    "url": "/film-api/v1.7.0/moviedownloadhistory/getUserDownloadDetail",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-api/v0.1/movieworker/getBasicInfo",
+    "method": "GET",
+    "url": "/film-api/v0.1/movieworker/getBasicInfo",
+    "query": [
+     "id"
+    ]
+   },
+   {
+    "path": "film-api/v0.1/movie/getRecommend",
+    "method": "GET",
+    "url": "/film-api/v0.1/movie/getRecommend",
+    "query": [
+     "movieId",
+     "mode",
+     "rating",
+     "secure",
+     "contentLang",
+     "appMarket"
+    ]
+   },
+   {
+    "path": "film-api/v1.2.0/comment/delete",
+    "method": "POST",
+    "url": "/film-api/v1.2.0/comment/delete",
+    "body": "DeleteCommentBody"
+   },
+   {
+    "path": "film-api/v1.9.2/moviedownloadhistory/canDownload",
+    "method": "POST",
+    "url": "/film-api/v1.9.2/moviedownloadhistory/canDownload",
+    "body": "CanDownRequestBean"
+   },
+   {
+    "path": "film-api/v2.1.1/system/domain/getTestDomains",
+    "method": "POST",
+    "url": "/film-api/v2.1.1/system/domain/getTestDomains",
+    "body": "DomainTestBody"
+   },
+   {
+    "path": "film-api/v0.1/movielibrary/delete",
+    "method": "POST",
+    "url": "/film-api/v0.1/movielibrary/delete",
+    "body": "LibraryDeleteBody"
+   },
+   {
+    "path": "film-api/v0.1/movielibrary/add",
+    "method": "POST",
+    "url": "/film-api/v0.1/movielibrary/add",
+    "body": "LibraryAddBody"
+   },
+   {
+    "path": "film-api/v1.2.0/movie/getListByLanguage",
+    "method": "GET",
+    "url": "/film-api/v1.2.0/movie/getListByLanguage",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.8.7/movie/getEpisodes",
+    "method": "GET",
+    "url": "/film-api/v1.8.7/movie/getEpisodes",
+    "query": [
+     "channel",
+     "clientType",
+     "movieId",
+     "packageName"
+    ],
+    "note": "Somente temporadas/episódios de um título."
+   },
+   {
+    "path": "film-api/v1.2.0/movie/enterDetail",
+    "method": "POST",
+    "url": "/film-api/v1.2.0/movie/enterDetail",
+    "body": "FilmStartPlayBody"
+   },
+   {
+    "path": "film-api/v0.1/movieworker/getDetailInfo",
+    "method": "GET",
+    "url": "/film-api/v0.1/movieworker/getDetailInfo",
+    "query": [
+     "id"
+    ]
+   },
+   {
+    "path": "film-api/v0.3/bulletComments/send",
+    "method": "POST",
+    "url": "/film-api/v0.3/bulletComments/send",
+    "body": "SendBulletCommentBody"
+   },
+   {
+    "path": "film-api/v1.9.6/game/getList",
+    "method": "GET",
+    "url": "/film-api/v1.9.6/game/getList",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v2.0.6/discuss/list3",
+    "method": "GET",
+    "url": "/film-api/v2.0.6/discuss/list3",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.2.0/discuss/uploadImage",
+    "method": "POST",
+    "url": "/film-api/v1.2.0/discuss/uploadImage",
+    "body": "RequestBody"
+   },
+   {
+    "path": "film-api/v1.2/discuss/count",
+    "method": "GET",
+    "url": "/film-api/v1.2/discuss/count",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.2/discuss/list",
+    "method": "POST",
+    "url": "/film-api/v1.2/discuss/list",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-api/v1.2/discuss/save",
+    "method": "POST",
+    "url": "/film-api/v1.2/discuss/save",
+    "body": "SaveSportCommentBody"
+   },
+   {
+    "path": "film-api/v1.2/discuss/list",
+    "method": "GET",
+    "url": "/film-api/v1.2/discuss/list",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.9.2/usermovie/getStatus",
+    "method": "POST",
+    "url": "/film-api/v1.9.2/usermovie/getStatus",
+    "body": "FilmUserStateBody",
+    "note": "Estado do usuário (compra, ticket, unlock, curtida)."
+   },
+   {
+    "path": "film-api/v0.1/movie/hate",
+    "method": "POST",
+    "url": "/film-api/v0.1/movie/hate",
+    "body": "PersonalLikeBody"
+   },
+   {
+    "path": "film-api/v0.1/movie/likeList",
+    "method": "GET",
+    "url": "/film-api/v0.1/movie/likeList",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v0.1/movie/cancelMarks",
+    "method": "POST",
+    "url": "/film-api/v0.1/movie/cancelMarks",
+    "body": "LikeDeleteBody"
+   },
+   {
+    "path": "film-api/v0.1/movie/like",
+    "method": "POST",
+    "url": "/film-api/v0.1/movie/like",
+    "body": "PersonalLikeBody"
+   },
+   {
+    "path": "film-api/v1.8.7/category/getShortShowContent",
+    "method": "GET",
+    "url": "/film-api/v1.8.7/category/getShortShowContent",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.1.0/moviefragmentrecommend/submitBehaviorData",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/moviefragmentrecommend/submitBehaviorData",
+    "body": "ShortVideoRecommendBehaviorBody"
+   },
+   {
+    "path": "film-api/v1.1.0/moviefragmentrecommend/get",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/moviefragmentrecommend/get",
+    "body": "ShortVideoCommendListBody"
+   },
+   {
+    "path": "film-api/v1.1.0/moviefavorites/getRank",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/moviefavorites/getRank",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v0.1/moviefavorites/deleteByTargetTypeAndTargetId",
+    "method": "POST",
+    "url": "/film-api/v0.1/moviefavorites/deleteByTargetTypeAndTargetId",
+    "body": "CollectionStateBody"
+   },
+   {
+    "path": "film-api/v0.1/moviefavorites/getStatus",
+    "method": "POST",
+    "url": "/film-api/v0.1/moviefavorites/getStatus",
+    "body": "CollectionStateBody"
+   },
+   {
+    "path": "film-api/v0.1/watchHistory/list",
+    "method": "POST",
+    "url": "/film-api/v0.1/watchHistory/list",
+    "body": "HistoryBody"
+   },
+   {
+    "path": "film-api/v1.1.0/moviefavorites/getRank",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/moviefavorites/getRank",
+    "body": "WatchLibListBody"
+   },
+   {
+    "path": "film-api/v1.1.0/reportcategory/get",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/reportcategory/get",
+    "query": [
+     "type"
+    ]
+   },
+   {
+    "path": "film-api/v0.1/moviefavorites/get",
+    "method": "POST",
+    "url": "/film-api/v0.1/moviefavorites/get",
+    "body": "PageSizeBody"
+   },
+   {
+    "path": "film-api/v1.8.6/configurationitem/getByGroups",
+    "method": "GET",
+    "url": "/film-api/v1.8.6/configurationitem/getByGroups",
+    "query": [
+     "groups"
+    ]
+   },
+   {
+    "path": "film-api/v1.1.0/movielibrary/getRank",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/movielibrary/getRank",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v1.3.0/watchHistory/removeByMids",
+    "method": "POST",
+    "url": "/film-api/v1.3.0/watchHistory/removeByMids",
+    "body": "DeleteWatchHistoryBody"
+   },
+   {
+    "path": "film-api/v0.1/watchHistory/removeAll",
+    "method": "POST",
+    "url": "/film-api/v0.1/watchHistory/removeAll"
+   },
+   {
+    "path": "film-api/v0.1/moviefavorites/add",
+    "method": "POST",
+    "url": "/film-api/v0.1/moviefavorites/add",
+    "body": "CollectionStateBody"
+   },
+   {
+    "path": "film-api/v0.1/moviefavorites/delete",
+    "method": "POST",
+    "url": "/film-api/v0.1/moviefavorites/delete",
+    "body": "CollectionDeleteBody"
+   },
+   {
+    "path": "film-api/v1.1.0/language/getSupportList",
+    "method": "GET",
+    "url": "/film-api/v1.1.0/language/getSupportList"
+   },
+   {
+    "path": "film-api/v1.9.3/watchHistory/report",
+    "method": "POST",
+    "url": "/film-api/v1.9.3/watchHistory/report",
+    "body": "SaveWatchHistoryBody",
+    "note": "Progresso de reprodução de visitante (aceito sem token)."
+   },
+   {
+    "path": "film-api/v0.1/watchHistory/save",
+    "method": "POST",
+    "url": "/film-api/v0.1/watchHistory/save",
+    "body": "SaveWatchHistoryBody",
+    "note": "Progresso de reprodução de usuário logado."
+   },
+   {
+    "path": "film-api/v1.7.0/moviedownloadhistory/add",
+    "method": "POST",
+    "url": "/film-api/v1.7.0/moviedownloadhistory/add",
+    "body": "DownloadBody"
+   },
+   {
+    "path": "film-api/v1.9.4/appversion/getNew",
+    "method": "POST",
+    "url": "/film-api/v1.9.4/appversion/getNew",
+    "body": "UpdateVersionRequestBody"
+   },
+   {
+    "path": "film-api/v0.1/configurationitem/get",
+    "method": "GET",
+    "url": "/film-api/v0.1/configurationitem/get",
+    "queryMap": true
+   },
+   {
+    "path": "film-api/v0.1/commentThumbsUpLog/list",
+    "method": "POST",
+    "url": "/film-api/v0.1/commentThumbsUpLog/list",
+    "body": "PageSizeBody"
+   },
+   {
+    "path": "film-api/v0.1/comment/replyList",
+    "method": "POST",
+    "url": "/film-api/v0.1/comment/replyList",
+    "body": "PageSizeBody"
+   },
+   {
+    "path": "film-api/v2.0.5/appversion/getChannel",
+    "method": "GET",
+    "url": "/film-api/v2.0.5/appversion/getChannel",
+    "query": [
+     "channel",
+     "clientType"
+    ]
+   },
+   {
+    "path": "film-api/v1.8.4/system/getMode",
+    "method": "POST",
+    "url": "/film-api/v1.8.4/system/getMode"
+   },
+   {
+    "path": "film-api/v1.2.0/system/server/list",
+    "method": "GET",
+    "url": "/film-api/v1.2.0/system/server/list",
+    "query": [
+     "channelName",
+     "environmentType"
+    ],
+    "note": "Lista oficial de domínios (api/h5/share/invite)."
+   },
+   {
+    "path": "film-api/v1.1.0/movieexpress/uploadBehaviorData",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/movieexpress/uploadBehaviorData",
+    "body": "VideoExpressShareBody"
+   },
+   {
+    "path": "film-api/v1.1.0/movielibrary/getRank",
+    "method": "POST",
+    "url": "/film-api/v1.1.0/movielibrary/getRank",
+    "body": "WatchLibListBody"
+   },
+   {
+    "path": "film-api/v2.1.2/usermovie/existsPurchase",
+    "method": "POST",
+    "url": "/film-api/v2.1.2/usermovie/existsPurchase",
+    "body": "BuyFilmCharyOrderBody",
+    "note": "Verifica compra avulsa."
+   },
+   {
+    "path": "film-api/v2.1.3/category/getCategoryIdsByGuid",
+    "method": "POST",
+    "url": "/film-api/v2.1.3/category/getCategoryIdsByGuid",
+    "body": "CategoryIdsByGuidBody"
+   }
+  ],
+  "user-layer": [
+   {
+    "path": "user-layer/v1.9.0/ug/isInUserGroupBatch",
+    "method": "POST",
+    "url": "/user-layer/v1.9.0/ug/isInUserGroupBatch",
+    "body": "AdUserGroupBatchBody"
+   },
+   {
+    "path": "user-layer/v1.9.0/ug/isInUserGroup",
+    "method": "POST",
+    "url": "/user-layer/v1.9.0/ug/isInUserGroup",
+    "body": "AdUserGroupBody"
+   },
+   {
+    "path": "user-layer/v1.9.8/data/userAction",
+    "method": "POST",
+    "url": "/user-layer/v1.9.8/data/userAction",
+    "body": "UserActionUploadBody"
+   },
+   {
+    "path": "user-layer/v1.8.9/data/watch",
+    "method": "POST",
+    "url": "/user-layer/v1.8.9/data/watch",
+    "body": "FilmOrAdViewingTimeBody",
+    "note": "Tempo assistido (conteúdo + anúncios)."
+   },
+   {
+    "path": "user-layer/v1.8.2/userPreference/actionsReport",
+    "method": "POST",
+    "url": "/user-layer/v1.8.2/userPreference/actionsReport",
+    "body": "UserActionsUploadReportBody"
+   },
+   {
+    "path": "user-layer/v2.1.0/ftc/freeTry",
+    "method": "POST",
+    "url": "/user-layer/v2.1.0/ftc/freeTry",
+    "body": "VipTimeConfigBody"
+   },
+   {
+    "path": "user-layer/v2.1.3/ac/retainActivity",
+    "method": "POST",
+    "url": "/user-layer/v2.1.3/ac/retainActivity",
+    "body": "ActivitiesBody"
+   },
+   {
+    "path": "user-layer/v1.9.8/pu/popup",
+    "method": "POST",
+    "url": "/user-layer/v1.9.8/pu/popup",
+    "body": "CommonPopupDialogBody"
+   },
+   {
+    "path": "user-layer/v2.0.1/ac/activity",
+    "method": "POST",
+    "url": "/user-layer/v2.0.1/ac/activity",
+    "body": "ActivitiesBody"
+   },
+   {
+    "path": "user-layer/v2.1.3/ac/getActivity",
+    "method": "POST",
+    "url": "/user-layer/v2.1.3/ac/getActivity",
+    "body": "ActivitiesBody"
+   },
+   {
+    "path": "user-layer/v1.9.3/pu/click",
+    "method": "POST",
+    "url": "/user-layer/v1.9.3/pu/click",
+    "body": "ClickCommonPopupDialogBody"
+   },
+   {
+    "path": "user-layer/v1.5.0/report/UserWatchMovieActivityReport",
+    "method": "POST",
+    "url": "/user-layer/v1.5.0/report/UserWatchMovieActivityReport",
+    "body": "UserActionReportBody"
+   },
+   {
+    "path": "user-layer/v2.0.6/vr/vipReport",
+    "method": "POST",
+    "url": "/user-layer/v2.0.6/vr/vipReport",
+    "body": "HashMap"
+   },
+   {
+    "path": "user-layer/v2.1.3/ac/vipPrice",
+    "method": "POST",
+    "url": "/user-layer/v2.1.3/ac/vipPrice",
+    "body": "VipPriceBody"
+   }
+  ],
+  "film-passport": [
+   {
+    "path": "film-passport/v1.9.5/order/gameBuy",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/order/gameBuy",
+    "body": "GamePayBody"
+   },
+   {
+    "path": "film-passport/v0.4/othersFollowedList",
+    "method": "POST",
+    "url": "/film-passport/v0.4/othersFollowedList",
+    "body": "PersonalFansBody"
+   },
+   {
+    "path": "film-passport/v0.4/othersFollowedList",
+    "method": "GET",
+    "url": "/film-passport/v0.4/othersFollowedList",
+    "queryMap": true
+   },
+   {
+    "path": "film-passport/v0.4/attentions",
+    "method": "POST",
+    "url": "/film-passport/v0.4/attentions",
+    "body": "PersonalAttentionBody"
+   },
+   {
+    "path": "film-passport/v0.4/othersFansList",
+    "method": "POST",
+    "url": "/film-passport/v0.4/othersFansList",
+    "body": "PersonalFansBody"
+   },
+   {
+    "path": "film-passport/v0.4/othersFansList",
+    "method": "GET",
+    "url": "/film-passport/v0.4/othersFansList",
+    "queryMap": true
+   },
+   {
+    "path": "film-passport/v1.8.7/invite/config",
+    "method": "GET",
+    "url": "/film-passport/v1.8.7/invite/config",
+    "query": [
+     "channelName"
+    ]
+   },
+   {
+    "path": "film-passport/v2.0.8/invite/userCenterEntry",
+    "method": "POST",
+    "url": "/film-passport/v2.0.8/invite/userCenterEntry"
+   },
+   {
+    "path": "film-passport/v2.0.8/invite/userCenterEntryGuest",
+    "method": "GET",
+    "url": "/film-passport/v2.0.8/invite/userCenterEntryGuest",
+    "query": [
+     "channelName"
+    ]
+   },
+   {
+    "path": "film-passport/v1.8.9/tvuser/qrLogin",
+    "method": "POST",
+    "url": "/film-passport/v1.8.9/tvuser/qrLogin",
+    "body": "TvQrLoginBody"
+   },
+   {
+    "path": "film-passport/v1.8.9/tvuser/qrLoginConfirm",
+    "method": "POST",
+    "url": "/film-passport/v1.8.9/tvuser/qrLoginConfirm",
+    "body": "TvQrLoginStateBody"
+   },
+   {
+    "path": "film-passport/v1.9.0/user/preLoginForFirebase",
+    "method": "POST",
+    "url": "/film-passport/v1.9.0/user/preLoginForFirebase",
+    "body": "FirebasePreBody"
+   },
+   {
+    "path": "film-passport/v0.2/device/removeDevice",
+    "method": "POST",
+    "url": "/film-passport/v0.2/device/removeDevice",
+    "body": "DeviceBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/loginForWhatsApp",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/loginForWhatsApp",
+    "body": "LoginBody"
+   },
+   {
+    "path": "film-passport/v1.1/user/sendSmsLogoutCode",
+    "method": "POST",
+    "url": "/film-passport/v1.1/user/sendSmsLogoutCode",
+    "body": "LogOffCodeBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/resendOriginalPermit",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/resendOriginalPermit",
+    "body": "ResendOriginalPermitBody"
+   },
+   {
+    "path": "film-passport/v1.4.1/user/isForbidden",
+    "method": "POST",
+    "url": "/film-passport/v1.4.1/user/isForbidden"
+   },
+   {
+    "path": "film-passport/v1.9.6/device/list",
+    "method": "POST",
+    "url": "/film-passport/v1.9.6/device/list",
+    "body": "DeviceListBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/signOut",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/signOut",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-passport/v2.1.2/user/updateContentLang",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/user/updateContentLang",
+    "body": "UpdateContentLangBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/sendWhatsAppLoginCode",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/sendWhatsAppLoginCode",
+    "body": "SendWhatsAppCodeBody"
+   },
+   {
+    "path": "film-passport/v2.0.5/invite/notifications",
+    "method": "POST",
+    "url": "/film-passport/v2.0.5/invite/notifications"
+   },
+   {
+    "path": "film-passport/v1.1/user/logoutForSms",
+    "method": "POST",
+    "url": "/film-passport/v1.1/user/logoutForSms",
+    "body": "LogOffBody"
+   },
+   {
+    "path": "film-passport/v0.4/followedList",
+    "method": "POST",
+    "url": "/film-passport/v0.4/followedList",
+    "body": "UserFansBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/applyOriginalPermit",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/applyOriginalPermit",
+    "body": "ApplyOriginalPermitBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/preApplyOriginalPermit",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/preApplyOriginalPermit",
+    "body": "ApplyOriginalPermitBody"
+   },
+   {
+    "path": "film-passport/v0.4/fansList",
+    "method": "POST",
+    "url": "/film-passport/v0.4/fansList",
+    "body": "UserFansBody"
+   },
+   {
+    "path": "film-passport/v1.9.8/user/getUserProfile",
+    "method": "POST",
+    "url": "/film-passport/v1.9.8/user/getUserProfile"
+   },
+   {
+    "path": "film-passport/v1.2/sms/codeList",
+    "method": "GET",
+    "url": "/film-passport/v1.2/sms/codeList"
+   },
+   {
+    "path": "film-passport//v1.9.5/user/noPasswdLogin",
+    "method": "POST",
+    "url": "/film-passport//v1.9.5/user/noPasswdLogin",
+    "body": "NoPasswdLoginBody"
+   },
+   {
+    "path": "film-passport/v1.1/user/sendVoiceLoginCode",
+    "method": "POST",
+    "url": "/film-passport/v1.1/user/sendVoiceLoginCode",
+    "body": "VoicePhoneCodeBody"
+   },
+   {
+    "path": "film-passport/v2.0.8/user/setUserPrivacyPassword",
+    "method": "POST",
+    "url": "/film-passport/v2.0.8/user/setUserPrivacyPassword",
+    "body": "UserPrivacyPasswordBody"
+   },
+   {
+    "path": "film-passport/v1.1.0/systemMessage/bindUserToken",
+    "method": "POST",
+    "url": "/film-passport/v1.1.0/systemMessage/bindUserToken",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-passport/v1.2.0/share/getShareId",
+    "method": "POST",
+    "url": "/film-passport/v1.2.0/share/getShareId",
+    "body": "ShareStatisticalIdBody"
+   },
+   {
+    "path": "film-passport/v1.2/user/getUserInvitationCode",
+    "method": "GET",
+    "url": "/film-passport/v1.2/user/getUserInvitationCode",
+    "query": [
+     "uid"
+    ]
+   },
+   {
+    "path": "film-passport/v0.4/systemMessage/getSystemMessage",
+    "method": "POST",
+    "url": "/film-passport/v0.4/systemMessage/getSystemMessage",
+    "body": "MessageInfoBody"
+   },
+   {
+    "path": "film-passport/v0.1/userSecrecyConfig/setWatchHistoryPower",
+    "method": "POST",
+    "url": "/film-passport/v0.1/userSecrecyConfig/setWatchHistoryPower",
+    "body": "PersonalSettingBody"
+   },
+   {
+    "path": "film-passport/v0.1/userSecrecyConfig/setMovieLibraryPower",
+    "method": "POST",
+    "url": "/film-passport/v0.1/userSecrecyConfig/setMovieLibraryPower",
+    "body": "PersonalSettingBody"
+   },
+   {
+    "path": "film-passport/v0.1/userSecrecyConfig/setLikeMoviePower",
+    "method": "POST",
+    "url": "/film-passport/v0.1/userSecrecyConfig/setLikeMoviePower",
+    "body": "PersonalSettingBody"
+   },
+   {
+    "path": "film-passport/v2.0.8/user/getUserPrivacyPassword",
+    "method": "POST",
+    "url": "/film-passport/v2.0.8/user/getUserPrivacyPassword"
+   },
+   {
+    "path": "film-passport/v0.2/user/getCaptchaId",
+    "method": "GET",
+    "url": "/film-passport/v0.2/user/getCaptchaId"
+   },
+   {
+    "path": "film-passport/v1.8.0/user/loginForEmail",
+    "method": "POST",
+    "url": "/film-passport/v1.8.0/user/loginForEmail",
+    "body": "EmailLoginBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/checkOriginalPermit",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/checkOriginalPermit",
+    "body": "CheckOriginalPermitBody"
+   },
+   {
+    "path": "film-passport/v1.1.1/user/sendSmsLoginCode",
+    "method": "POST",
+    "url": "/film-passport/v1.1.1/user/sendSmsLoginCode",
+    "body": "CodeBody"
+   },
+   {
+    "path": "film-passport/v1.9.8/systemMessage/getSystemMessageCategory",
+    "method": "POST",
+    "url": "/film-passport/v1.9.8/systemMessage/getSystemMessageCategory",
+    "body": "MessageListBody"
+   },
+   {
+    "path": "film-passport/v0.2/user/reloadToken",
+    "method": "POST",
+    "url": "/film-passport/v0.2/user/reloadToken",
+    "body": "RefreshTokenBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/email/list2",
+    "method": "GET",
+    "url": "/film-passport/v1.9.5/email/list2",
+    "query": [
+     "packageName"
+    ]
+   },
+   {
+    "path": "film-passport/v1.3.0/user/logoutForEmail",
+    "method": "POST",
+    "url": "/film-passport/v1.3.0/user/logoutForEmail",
+    "body": "LogoutEmailBody"
+   },
+   {
+    "path": "film-passport/v1.1/user/skipSetUserInitProfile",
+    "method": "POST",
+    "url": "/film-passport/v1.1/user/skipSetUserInitProfile"
+   },
+   {
+    "path": "film-passport/v1.1.0/user/updateLanguage",
+    "method": "POST",
+    "url": "/film-passport/v1.1.0/user/updateLanguage",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-passport/v2.1.2/order/batchOrderStatus",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/order/batchOrderStatus",
+    "body": "OrderStatusBody"
+   },
+   {
+    "path": "film-passport/v0.4/systemMessage/setSystemMessageReadStatusByCategory",
+    "method": "POST",
+    "url": "/film-passport/v0.4/systemMessage/setSystemMessageReadStatusByCategory",
+    "body": "ReadMessageBody"
+   },
+   {
+    "path": "film-passport/v2.0.7/user/updateUserProfile",
+    "method": "POST",
+    "url": "/film-passport/v2.0.7/user/updateUserProfile",
+    "body": "RequestBody"
+   },
+   {
+    "path": "film-passport/v1.8.0/user/sendEmailLoginCode",
+    "method": "POST",
+    "url": "/film-passport/v1.8.0/user/sendEmailLoginCode",
+    "body": "SendEmailCodeBody"
+   },
+   {
+    "path": "film-passport/v1.9.6/device/removeTvDevice",
+    "method": "POST",
+    "url": "/film-passport/v1.9.6/device/removeTvDevice",
+    "body": "DeleteTvDeviceBody"
+   },
+   {
+    "path": "film-passport/v1.1/user/loginForSms",
+    "method": "POST",
+    "url": "/film-passport/v1.1/user/loginForSms",
+    "body": "LoginBody"
+   },
+   {
+    "path": "film-passport/v0.2/user/loginForFirebase",
+    "method": "POST",
+    "url": "/film-passport/v0.2/user/loginForFirebase",
+    "body": "GoogleLoginBody"
+   },
+   {
+    "path": "film-passport/v1.9.3/order/buyVipProduct",
+    "method": "POST",
+    "url": "/film-passport/v1.9.3/order/buyVipProduct",
+    "body": "RenewVipProductBodyBean"
+   },
+   {
+    "path": "film-passport/v1.7.4/redeemCode/redeem",
+    "method": "POST",
+    "url": "/film-passport/v1.7.4/redeemCode/redeem",
+    "body": "VipRedeemCodeBodyBean"
+   },
+   {
+    "path": "film-passport/v2.1.2/order/queryOrderStatus",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/order/queryOrderStatus",
+    "body": "VipPayOrderStatusBodyBean",
+    "note": "Status de pedido."
+   },
+   {
+    "path": "film-passport/v2.1.2/order/anonymousActivityVipOrder",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/order/anonymousActivityVipOrder",
+    "body": "ActivityVipOrderRequestBody"
+   },
+   {
+    "path": "film-passport/v1.8.6/user/haveBuyVipHistory",
+    "method": "POST",
+    "url": "/film-passport/v1.8.6/user/haveBuyVipHistory"
+   },
+   {
+    "path": "film-passport/v1.9.3/redeemCodeAgent/showEntryAndIsAgent",
+    "method": "POST",
+    "url": "/film-passport/v1.9.3/redeemCodeAgent/showEntryAndIsAgent",
+    "body": "ShowEntryAndIsAgentBody"
+   },
+   {
+    "path": "film-passport/v1.7.0/vipSell/vipSellPageInfo",
+    "method": "POST",
+    "url": "/film-passport/v1.7.0/vipSell/vipSellPageInfo",
+    "query": [
+     "packageName"
+    ]
+   },
+   {
+    "path": "film-passport/v1.8.9/auditorder/notifyCount",
+    "method": "POST",
+    "url": "/film-passport/v1.8.9/auditorder/notifyCount"
+   },
+   {
+    "path": "film-passport/v2.1.3/user/buyVipTipContent",
+    "method": "POST",
+    "url": "/film-passport/v2.1.3/user/buyVipTipContent"
+   },
+   {
+    "path": "film-passport/v2.1.2/order/checkOrder",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/order/checkOrder",
+    "body": "GuestOrdersBody"
+   },
+   {
+    "path": "film-passport/v2.1.3/order/buyMovie",
+    "method": "POST",
+    "url": "/film-passport/v2.1.3/order/buyMovie",
+    "body": "FilmBuyBody",
+    "note": "Compra avulsa de filme/episódio."
+   },
+   {
+    "path": "film-passport/v1.3.0/vipPermissions/list",
+    "method": "GET",
+    "url": "/film-passport/v1.3.0/vipPermissions/list",
+    "query": [
+     "vipType"
+    ]
+   },
+   {
+    "path": "film-passport/v1.9.3/order/payRemind",
+    "method": "POST",
+    "url": "/film-passport/v1.9.3/order/payRemind"
+   },
+   {
+    "path": "film-passport/v1.9.3/redeemCodeAgent/isAgent",
+    "method": "POST",
+    "url": "/film-passport/v1.9.3/redeemCodeAgent/isAgent",
+    "query": [
+     "channel",
+     "clientType"
+    ]
+   },
+   {
+    "path": "film-passport/v2.0.5/order/upgradeVipProduct",
+    "method": "POST",
+    "url": "/film-passport/v2.0.5/order/upgradeVipProduct",
+    "body": "UpgradeVipProductBodyBean"
+   },
+   {
+    "path": "film-passport/v1.9.0/order/activityVipOrder",
+    "method": "POST",
+    "url": "/film-passport/v1.9.0/order/activityVipOrder",
+    "body": "ActivityVipOrderRequestBody"
+   },
+   {
+    "path": "film-passport/v1.9.3/order/renewVipProduct",
+    "method": "POST",
+    "url": "/film-passport/v1.9.3/order/renewVipProduct",
+    "body": "RenewVipProductBodyBean"
+   },
+   {
+    "path": "film-passport/v1.9.3/order/redeemCodeAgentOrder",
+    "method": "POST",
+    "url": "/film-passport/v1.9.3/order/redeemCodeAgentOrder",
+    "body": "RedeemCodeProductBean"
+   },
+   {
+    "path": "film-passport/v2.1.2/order/anonymousBuyVipProduct",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/order/anonymousBuyVipProduct",
+    "body": "RenewVipProductBodyBean"
+   },
+   {
+    "path": "film-passport/v1.7.0/user/getUserVipInfoById",
+    "method": "POST",
+    "url": "/film-passport/v1.7.0/user/getUserVipInfoById"
+   },
+   {
+    "path": "film-passport/v1.9.7/order/renewRemind",
+    "method": "POST",
+    "url": "/film-passport/v1.9.7/order/renewRemind",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-passport/v1.9.3/passportConfig/get",
+    "method": "GET",
+    "url": "/film-passport/v1.9.3/passportConfig/get",
+    "query": [
+     "ids"
+    ]
+   },
+   {
+    "path": "film-passport/v2.1.2/vipSell/vipSellPageInfo",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/vipSell/vipSellPageInfo",
+    "body": "PageInfoUnLoginBody"
+   },
+   {
+    "path": "film-passport/v2.0.5/order/upgradeRemind",
+    "method": "POST",
+    "url": "/film-passport/v2.0.5/order/upgradeRemind",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-passport/v2.1.2/order/buySingleItem",
+    "method": "POST",
+    "url": "/film-passport/v2.1.2/order/buySingleItem",
+    "body": "BuyFilmCharyBody"
+   },
+   {
+    "path": "film-passport/v1.9.5/user/allowUserLoginApply",
+    "method": "POST",
+    "url": "/film-passport/v1.9.5/user/allowUserLoginApply",
+    "body": "AllowUserLoginApply"
+   },
+   {
+    "path": "film-passport/v1.8.7/invite/attribution",
+    "method": "POST",
+    "url": "/film-passport/v1.8.7/invite/attribution",
+    "body": "InviteAttributionBody"
+   },
+   {
+    "path": "film-passport/v1.5.2/systemMessage/bindDeviceToken",
+    "method": "POST",
+    "url": "/film-passport/v1.5.2/systemMessage/bindDeviceToken",
+    "body": "SaveFcmTokenBody"
+   }
+  ],
+  "film-sport": [
+   {
+    "path": "film-sport/v1.1.1/schedule/list",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/schedule/list",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/playingReport",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/sportVideo/playingReport",
+    "body": "SportVideoPlayBody"
+   },
+   {
+    "path": "film-sport/v1.1.1/schedule/subscriptionList",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/schedule/subscriptionList"
+   },
+   {
+    "path": "film-sport/v1.1.1/schedule/detail",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/schedule/detail",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/detail",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/sportVideo/detail",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/playUrlFlush",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/sportVideo/playUrlFlush",
+    "queryMap": true,
+    "note": "Atualiza URL de stream esportivo (inclui headerParameters)."
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/getVideoListByGroupName",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/sportVideo/getVideoListByGroupName",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/playOverReport",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/sportVideo/playOverReport",
+    "body": "SportVideoPlayBody"
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/getVideoListByBanner",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/sportVideo/getVideoListByBanner",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.1.1/schedule/playUrlFlush",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/schedule/playUrlFlush",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.1.1/schedule/subscribe",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/schedule/subscribe",
+    "body": "SportSubscribeBody"
+   },
+   {
+    "path": "film-sport/v1.1.1/contentLike/isLike",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/contentLike/isLike",
+    "body": "SportVideoLikeStateBody"
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/detail",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/sportVideo/detail",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-sport/v1.1.1/schedule/list",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/schedule/list",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-sport/v1.1.1/schedule/detail",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/schedule/detail",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.1.1/sportVideo/getGroupsAndVideos",
+    "method": "GET",
+    "url": "/film-sport/v1.1.1/sportVideo/getGroupsAndVideos",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v2.0.6/schedule/sportFixtures",
+    "method": "GET",
+    "url": "/film-sport/v2.0.6/schedule/sportFixtures",
+    "query": [
+     "id"
+    ]
+   },
+   {
+    "path": "film-sport/v2.0.1/schedule/list2",
+    "method": "GET",
+    "url": "/film-sport/v2.0.1/schedule/list2",
+    "query": [
+     "matchType",
+     "secure"
+    ]
+   },
+   {
+    "path": "film-sport/v1.1.1/contentLike/save",
+    "method": "POST",
+    "url": "/film-sport/v1.1.1/contentLike/save",
+    "body": "SportVideoLikeStateSaveBody"
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getDetail",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getDetail",
+    "query": [
+     "channel",
+     "id"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getSquad",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getSquad",
+    "query": [
+     "channel",
+     "id"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/banner/getByMatchType",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/banner/getByMatchType",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.9.9/match/getHot2",
+    "method": "GET",
+    "url": "/film-sport/v1.9.9/match/getHot2",
+    "query": [
+     "channel",
+     "secure"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getScorecard",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getScorecard",
+    "query": [
+     "channel",
+     "id"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getLiveItemUrl",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getLiveItemUrl",
+    "queryMap": true
+   },
+   {
+    "path": "film-sport/v1.8.3/match/getTeamStatByGroup",
+    "method": "GET",
+    "url": "/film-sport/v1.8.3/match/getTeamStatByGroup",
+    "query": [
+     "channel",
+     "id"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getHot",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getHot",
+    "query": [
+     "channel",
+     "secure"
+    ]
+   },
+   {
+    "path": "film-sport/v1.8.3/match/getSeriesGroup",
+    "method": "GET",
+    "url": "/film-sport/v1.8.3/match/getSeriesGroup",
+    "query": [
+     "channel"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getLiveUrl",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getLiveUrl",
+    "query": [
+     "channel",
+     "id"
+    ]
+   },
+   {
+    "path": "film-sport/v1.6.0/match/getSchedule",
+    "method": "GET",
+    "url": "/film-sport/v1.6.0/match/getSchedule",
+    "query": [
+     "channel",
+     "day"
+    ]
+   },
+   {
+    "path": "film-sport/v2.1.1/schedule/report",
+    "method": "POST",
+    "url": "/film-sport/v2.1.1/schedule/report",
+    "body": "SportReportBody"
+   }
+  ],
+  "film-live-tv": [
+   {
+    "path": "film-live-tv/v1.9.7/livetv/category/get",
+    "method": "GET",
+    "url": "/film-live-tv/v1.9.7/livetv/category/get",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.8.9/livetv/channel/get",
+    "method": "GET",
+    "url": "/film-live-tv/v1.8.9/livetv/channel/get",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.8.4/livetv/getWatchHistory",
+    "method": "POST",
+    "url": "/film-live-tv/v1.8.4/livetv/getWatchHistory",
+    "body": "LiveTvWatchHistoryBody"
+   },
+   {
+    "path": "film-live-tv/v1.8.4/livetv/getFollowStatus",
+    "method": "POST",
+    "url": "/film-live-tv/v1.8.4/livetv/getFollowStatus",
+    "body": "LiveTvAttentionStateBody1"
+   },
+   {
+    "path": "film-live-tv/v1.8.9/livetv/channel/getSportsDetail",
+    "method": "GET",
+    "url": "/film-live-tv/v1.8.9/livetv/channel/getSportsDetail",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.9.9/livetv/channel/getList",
+    "method": "GET",
+    "url": "/film-live-tv/v1.9.9/livetv/channel/getList",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.1.0/livetv/category/getAll",
+    "method": "GET",
+    "url": "/film-live-tv/v1.1.0/livetv/category/getAll",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.1.0/livetv/language/get",
+    "method": "GET",
+    "url": "/film-live-tv/v1.1.0/livetv/language/get",
+    "query": [
+     "clientType"
+    ]
+   },
+   {
+    "path": "film-live-tv/v1.8.9/livetv/channel/getDetail",
+    "method": "GET",
+    "url": "/film-live-tv/v1.8.9/livetv/channel/getDetail",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.8.4/livetv/getFollow",
+    "method": "POST",
+    "url": "/film-live-tv/v1.8.4/livetv/getFollow",
+    "body": "LiveTvAttentionBody"
+   },
+   {
+    "path": "film-live-tv/v1.1.0/livetv/channel/playRecord",
+    "method": "POST",
+    "url": "/film-live-tv/v1.1.0/livetv/channel/playRecord",
+    "body": "PlayRecordBody"
+   },
+   {
+    "path": "film-live-tv/v1.1.0/livetv/channel/getVideoUrl",
+    "method": "GET",
+    "url": "/film-live-tv/v1.1.0/livetv/channel/getVideoUrl",
+    "queryMap": true
+   },
+   {
+    "path": "film-live-tv/v1.8.4/livetv/follow",
+    "method": "POST",
+    "url": "/film-live-tv/v1.8.4/livetv/follow",
+    "body": "LiveTvAttentionStateBody"
+   }
+  ],
+  "film-im-emqx": [
+   {
+    "path": "film-im-emqx/v1.1.0/message/getLoginInfo",
+    "method": "POST",
+    "url": "/film-im-emqx/v1.1.0/message/getLoginInfo",
+    "body": "ImInfoBody"
+   }
+  ],
+  "film-task": [
+   {
+    "path": "film-task/v1.2.0/task/sendPushMessage",
+    "method": "POST",
+    "url": "/film-task/v1.2.0/task/sendPushMessage",
+    "body": "PushOneMessageBody"
+   },
+   {
+    "path": "film-task/v1.2.0/task/completed",
+    "method": "POST",
+    "url": "/film-task/v1.2.0/task/completed",
+    "body": "RewardCenterTaskBody"
+   }
+  ],
+  "film-sv-vod": [
+   {
+    "path": "film-sv-vod/v1.1.0/sv/url",
+    "method": "GET",
+    "url": "/film-sv-vod/v1.1.0/sv/url",
+    "queryMap": true
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/sv/recommend",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/sv/recommend",
+    "body": "ShortVideoBody"
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/sv/exposedByUser",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/sv/exposedByUser",
+    "body": "ExposedByUserBody"
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/report/comment",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/report/comment",
+    "body": "ShortVideoCommentReportBody"
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/sv/exposedByDeviceId",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/sv/exposedByDeviceId",
+    "body": "ExposedByDeviceIdBody"
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/sv/recommendByDeviceId",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/sv/recommendByDeviceId",
+    "body": "HashMap"
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/sv/finishedByDeviceId",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/sv/finishedByDeviceId",
+    "body": "ExposedByDeviceIdBody"
+   },
+   {
+    "path": "film-sv-vod/v1.1.0/sv/finishedByUser",
+    "method": "POST",
+    "url": "/film-sv-vod/v1.1.0/sv/finishedByUser",
+    "body": "ExposedByUserBody"
+   }
+  ],
+  "share-init": [
+   {
+    "path": "share-init/v2.0.1/appparams/quickNew",
+    "method": "POST",
+    "url": "/share-init/v2.0.1/appparams/quickNew",
+    "body": "QuickPhoneStateBody"
+   },
+   {
+    "path": "share-init/v1.9.4/init/tinit",
+    "method": "POST",
+    "url": "/share-init/v1.9.4/init/tinit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v1.9.6/init/einit",
+    "method": "POST",
+    "url": "/share-init/v1.9.6/init/einit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v2.1.1/init/pinit",
+    "method": "POST",
+    "url": "/share-init/v2.1.1/init/pinit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v2.1.3/init/pinit2",
+    "method": "POST",
+    "url": "/share-init/v2.1.3/init/pinit2",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v1.9.1/init/dinit",
+    "method": "POST",
+    "url": "/share-init/v1.9.1/init/dinit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v1.9.1/init/cinit",
+    "method": "POST",
+    "url": "/share-init/v1.9.1/init/cinit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v2.0.2/init/ginit",
+    "method": "POST",
+    "url": "/share-init/v2.0.2/init/ginit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v1.8.7/init/ainit",
+    "method": "POST",
+    "url": "/share-init/v1.8.7/init/ainit",
+    "body": "HashMap"
+   },
+   {
+    "path": "share-init/v1.9.7/init/finit",
+    "method": "POST",
+    "url": "/share-init/v1.9.7/init/finit",
+    "body": "HashMap"
+   }
+  ],
+  "film-pay": [
+   {
+    "path": "film-pay/v1.8.0/paymentchannel/getByUser",
+    "method": "POST",
+    "url": "/film-pay/v1.8.0/paymentchannel/getByUser",
+    "body": "VipPaymentChannelBodyBean"
+   },
+   {
+    "path": "film-pay/v1.6.2/pay/getStatus",
+    "method": "POST",
+    "url": "/film-pay/v1.6.2/pay/getStatus",
+    "body": "VipPayOrderStatusBodyBean"
+   },
+   {
+    "path": "film-pay/v1.8.6/redeemcodegroupconfiguration/getByUser",
+    "method": "POST",
+    "url": "/film-pay/v1.8.6/redeemcodegroupconfiguration/getByUser",
+    "body": "VipPaymentChannelBodyBean"
+   },
+   {
+    "path": "film-pay/v2.1.1/paymentchannel/get",
+    "method": "GET",
+    "url": "/film-pay/v2.1.1/paymentchannel/get",
+    "queryMap": true,
+    "note": "Canais de pagamento."
+   },
+   {
+    "path": "film-pay/v1.8.3/appchannelpaymentconfiguration/getPaymentType",
+    "method": "GET",
+    "url": "/film-pay/v1.8.3/appchannelpaymentconfiguration/getPaymentType",
+    "query": [
+     "channel"
+    ]
+   }
+  ],
+  "film-app-flow": [
+   {
+    "path": "film-app-flow/v1/flow/commit",
+    "method": "POST",
+    "url": "/film-app-flow/v1/flow/commit",
+    "body": "FlowCommitRequest"
+   },
+   {
+    "path": "film-app-flow/v1/flow/prepare",
+    "method": "POST",
+    "url": "/film-app-flow/v1/flow/prepare"
+   }
+  ],
+  "gather": [
+   {
+    "path": "gather/report",
+    "method": "POST",
+    "url": "/gather/report",
+    "body": "LogBodyRequestBean",
+    "note": "Telemetria de eventos."
+   },
+   {
+    "path": "gather/batch",
+    "method": "POST",
+    "url": "/gather/batch",
+    "body": "LogBodyRequestBean"
+   }
+  ]
+ }
+}

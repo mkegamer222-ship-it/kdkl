@@ -1,0 +1,20 @@
+{
+  "name": "kdkl-api-client",
+  "version": "2.1.0",
+  "description": "Cliente Node.js oficial da KDKL API",
+  "main": "src/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "require": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src", "types", "examples", "README.md"],
+  "engines": {"node": ">=18"},
+  "scripts": {"test": "node --test", "example": "node examples/servidores.js"},
+  "keywords": ["kdkl", "api", "streaming", "nodejs", "sdk"],
+  "license": "UNLICENSED",
+  "private": true
+}

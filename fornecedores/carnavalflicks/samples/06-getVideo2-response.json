@@ -1,0 +1,50 @@
+{
+ "code": 200,
+ "msg": "OK",
+ "data": {
+  "videoUrl": "https://image1.floncb.com/hls/37a9aad9e8859f62c391130ea5f1dc56f8fc57e4/720/index_25.m3u8?auth_key=1iREmiGuRpSwCbCqEsWIefSUtPxqwAXNK7ZCZ779dGA%3D&expire=1794884098834",
+  "expireTime": 1794884098834,
+  "isPreview": false,
+  "videos": [
+   {
+    "resolution": 1,
+    "resolutionDescription": "SD 480P",
+    "size": 244958805,
+    "premiumProPermission": false
+   },
+   {
+    "resolution": 2,
+    "resolutionDescription": "HD 720P",
+    "size": 507754074,
+    "premiumProPermission": false
+   },
+   {
+    "resolution": 3,
+    "resolutionDescription": "FHD 1080P",
+    "size": 1606960399,
+    "premiumProPermission": true
+   }
+  ],
+  "subtitles": [
+   {
+    "languageId": 1003,
+    "abbreviate": "en",
+    "title": "English",
+    "url": "https://img2.fumdx.com/subtitle/404d915270919d299abd7f78c88aa07d43ead2b4/English.vtt",
+    "isDefault": true,
+    "isAI": 0
+   },
+   {
+    "languageId": 1024,
+    "abbreviate": "pt",
+    "title": "Português",
+    "url": "https://img2.fumdx.com/subtitle/404d915270919d299abd7f78c88aa07d43ead2b4/Português (Brasil).vtt",
+    "isDefault": false,
+    "isAI": 0
+   }
+  ],
+  "inBlacklist": false,
+  "permissionDenied": false,
+  "vipCdnEnable": false
+ }
+}
