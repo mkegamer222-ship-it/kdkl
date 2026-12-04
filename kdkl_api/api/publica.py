@@ -7,11 +7,13 @@ respuesta se normaliza para no publicar referencias internas de proveedores.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
 import secrets
 import time
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -39,6 +41,23 @@ _ASSETS = {
     "/assets/app.js": (_UI_DIR / "app.js", "text/javascript; charset=utf-8"),
 }
 _HOST_RE = re.compile(r"^[A-Za-z0-9.:[\]-]{1,255}$")
+
+
+@lru_cache(maxsize=None)
+def _url_asset_versionada(caminho: str) -> str:
+    """Inclui hash no URL para invalidar CSS/JS já armazenado pelo navegador."""
+    try:
+        arquivo, _ = _ASSETS[caminho]
+        versao = hashlib.sha256(arquivo.read_bytes()).hexdigest()[:12]
+    except OSError as exc:
+        raise ErroConfiguracao(f"arquivo estático ausente: {caminho}") from exc
+    return f"{caminho}?v={versao}"
+
+
+def _versionar_assets(pagina: str, caminhos: tuple[str, ...]) -> str:
+    for caminho in caminhos:
+        pagina = pagina.replace(f'"{caminho}"', f'"{_url_asset_versionada(caminho)}"')
+    return pagina
 
 
 class APIPublica:
@@ -206,6 +225,7 @@ class APIPublica:
             pagina = (_UI_DIR / "index.html").read_text(encoding="utf-8")
         except OSError as exc:
             raise ErroConfiguracao("arquivos da interface web não foram encontrados") from exc
+        pagina = _versionar_assets(pagina, ("/assets/app.css", "/assets/app.js"))
         csp = (
             "default-src 'self'; "
             "script-src 'self'; style-src 'self'; "
@@ -372,6 +392,10 @@ class APIPublica:
         except OSError as exc:
             raise ErroConfiguracao("arquivos do player não foram encontrados") from exc
         pagina = template.replace("{{NONCE}}", nonce).replace("{{PLAYER_CONFIG}}", json_config)
+        pagina = _versionar_assets(
+            pagina,
+            ("/assets/player.css", "/assets/hls.min.js", "/assets/player.js"),
+        )
         csp = (
             "default-src 'none'; "
             f"script-src 'self' 'nonce-{nonce}'; "

@@ -111,6 +111,8 @@ class TestServidor(BaseFusao):
             self.assertEqual(resposta.status, 200)
             self.assertIn("text/html", resposta.headers.get("Content-Type", ""))
             self.assertIn("frame-src 'self'", resposta.headers.get("Content-Security-Policy", ""))
+        for asset in ("/assets/app.css", "/assets/app.js"):
+            self.assertRegex(pagina, re.escape(asset) + r"[?]v=[a-f0-9]{12}")
         self.assertIn('id="panel-player"', pagina)
         self.assertIn('id="panel-docs"', pagina)
         self.assertIn("Stranger Things", pagina)
@@ -139,7 +141,7 @@ class TestServidor(BaseFusao):
             ("/assets/app.js", "text/javascript"),
         ):
             with self.subTest(caminho=caminho):
-                requisicao = urllib.request.Request(self.url + caminho)
+                requisicao = urllib.request.Request(self.url + caminho + "?v=0123456789ab")
                 with urllib.request.urlopen(requisicao, timeout=5) as resposta:
                     self.assertEqual(resposta.status, 200)
                     self.assertIn(tipo, resposta.headers.get("Content-Type", ""))
@@ -172,6 +174,8 @@ class TestServidor(BaseFusao):
             )
             with urllib.request.urlopen(request, timeout=5) as response:
                 page = response.read().decode("utf-8")
+            for asset in ("/assets/player.css", "/assets/hls.min.js", "/assets/player.js"):
+                self.assertRegex(page, re.escape(asset) + r"[?]v=[a-f0-9]{12}")
             match = re.search(r"window\.KDKL_PLAYER = (\{.*?\});", page)
             self.assertIsNotNone(match, path)
             config = json.loads(match.group(1))
