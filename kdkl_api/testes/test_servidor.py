@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import threading
 import unittest
 import urllib.error
@@ -90,7 +91,8 @@ class TestServidor(BaseFusao):
     def test_comparar(self):
         status, dados = self._get("/v1/comparar?tmdb_id=603&tipo=movie&verificar=0")
         self.assertEqual(status, 200)
-        self.assertEqual(dados["total_fontes"], 2)
+        self.assertEqual(dados["total_fontes"], 3)
+        self.assertIn("gama", {fonte["provedor"] for fonte in dados["fontes"]})
         self.assertIn("preferencias", dados)
 
     def test_backup_inclui_preferencias_e_favoritos(self):
@@ -162,6 +164,37 @@ class TestServidor(BaseFusao):
         self.assertEqual(status, 200, dados)
         self.assertTrue(dados["autenticacao_privada"])
         self.assertEqual(dados["rotas"], dados["rotas_publicas"])
+
+    def test_api_publica_resolve_url_tmdb_codificada(self):
+        url = urllib.parse.quote(
+            "https://www.themoviedb.org/movie/603-the-matrix", safe="",
+        )
+        status, dados = self._get(f"/api/v1/resolve/{url}")
+        self.assertEqual(status, 200, dados)
+        self.assertEqual(dados["id"], "tmdb:movie:603")
+
+    def test_player_retorna_503_em_vez_de_502_se_todas_as_fontes_falham(self):
+        self.alfa.falhar = True
+        self.beta.falhar = True
+        self.gama.falhar = True
+        identifier = urllib.parse.quote("tmdb:movie:603", safe="")
+        request = urllib.request.Request(
+            f"{self.url}/embed/{identifier}",
+            headers={"Sec-Fetch-Dest": "iframe"},
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            pagina = response.read().decode("utf-8")
+        match = re.search(r"window\.KDKL_PLAYER = (\{.*?\});", pagina)
+        self.assertIsNotNone(match)
+        config_player = json.loads(match.group(1))
+
+        status, dados = self._get(
+            f"/api/v1/playback/{identifier}?type=movie",
+            {"X-KDKL-Embed-Token": config_player["token"]},
+        )
+        self.assertEqual(status, 503, dados)
+        self.assertEqual(dados["erro"], "servico_indisponivel")
+        self.assertIn("fontes de reprodução", dados["mensagem"])
 
     def test_health_publico_e_rotas_de_liveness(self):
         for path in ("/api/v1/health", "/health/live", "/health/ready"):

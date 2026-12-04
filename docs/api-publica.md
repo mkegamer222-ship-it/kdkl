@@ -10,9 +10,12 @@ O player é do próprio projeto. O endpoint `/embed/...` foi feito para ser usad
 | --- | --- | --- |
 | TMDB canônico | `tmdb:movie:603` / `tmdb:tv:1622` | Inclui o tipo no próprio identificador. |
 | TMDB numérico | `603?type=movie` | O tipo é obrigatório; IDs de filme e série não são intercambiáveis. |
-| IMDb | `imdb:tt0133093` ou `tt0133093` | Resolvido no servidor via TMDB. Precisa de `TMDB_API_KEY` ou `TMDB_BEARER`. |
+| IMDb | `imdb:tt0133093`, `tt0133093` ou `https://www.imdb.com/title/tt0133093/` | Resolvido no servidor via TMDB. Precisa de `TMDB_API_KEY` ou `TMDB_BEARER`. |
+| URL TMDB | `https://www.themoviedb.org/movie/603-the-matrix` ou `/tv/66732-stranger-things` | O ID e o tipo vêm do caminho; não precisa de credencial TMDB para extrair a identidade. |
 
 A interface abre no exemplo **Stranger Things** (`tmdb:tv:66732`, temporada 1, episódio 1) e permite alternar para **Clube da Luta** (`tmdb:movie:550`). São embeds reais: a API consulta as fontes disponíveis; a reprodução depende dos catálogos ativos.
+
+As URLs aceitas são apenas analisadas localmente; o servidor não acessa o host informado. Em uma rota HTTP, codifique caracteres reservados da URL (como `/` → `%2F`) para mantê-la em um único segmento. Os domínios permitidos são `imdb.com` e `themoviedb.org`, e caminhos fora de `/title/tt...`, `/movie/{id}` ou `/tv/{id}` são rejeitados.
 
 O parâmetro `type` aceita `movie`/`tv` (também `filme`/`série`). Se o tipo do identificador canônico conflitar com o parâmetro, a requisição é rejeitada.
 
@@ -89,6 +92,12 @@ curl "https://SUA-API.onrender.com/api/v1/embed/tmdb:tv:1622?season=1&episode=1"
 ```
 
 Sem temporada/episódio explícitos, a camada de reprodução escolhe o primeiro episódio disponível. O token do embed é assinado e vinculado ao título, tipo e episódio, expira após 15 minutos por padrão e não substitui a disponibilidade real da fonte.
+
+## Busca de fontes e failover
+
+O playback tenta, em paralelo, os vínculos do grafo e os provedores ativos configurados em `KDKL_PROVEDORES`. Quando não existe vínculo para um provedor, o serviço usa o título/ano do grafo, dos metadados de uma fonte direta já encontrada ou do TMDB para pesquisar nesse provedor e validar tipo/ano antes de reproduzir. Assim, FenixFlix é uma opção entre várias — uma falha de stream não cancela as demais.
+
+Configure `TMDB_API_KEY` ou `TMDB_BEARER` para resolver IMDb e descobrir alternativas quando nenhum vínculo ou provedor disponível fornecer metadados de título. Se todas as fontes falharem, o playback retorna `503` (`servico_indisponivel`) em vez de um `502` genérico; o player mostra uma mensagem de indisponibilidade e tenta automaticamente a próxima fonte quando uma transmissão falha. A disponibilidade depende dos catálogos, credenciais e rede de cada fornecedor.
 
 ## Integração e limites
 

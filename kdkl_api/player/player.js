@@ -21,6 +21,8 @@
   let currentHls = null;
   let currentStream = null;
   let playbackData = null;
+  let mediaErrorHandler = null;
+  const failedStreamIds = new Set();
 
   function framed() {
     try {
@@ -66,7 +68,10 @@
     }
     if (!response.ok) {
       const message = data && (data.message || data.mensagem);
-      throw new Error(message || `O serviço respondeu HTTP ${response.status}.`);
+      const error = new Error(message || `O serviço respondeu HTTP ${response.status}.`);
+      error.status = response.status;
+      error.code = data && data.erro;
+      throw error;
     }
     return data;
   }
@@ -134,12 +139,51 @@
     }
   }
 
+  function clearMediaErrorHandler() {
+    if (mediaErrorHandler) {
+      video.removeEventListener("error", mediaErrorHandler);
+      mediaErrorHandler = null;
+    }
+  }
+
+  function markSelectedServer(stream) {
+    for (const button of serverList.querySelectorAll(".server-button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.streamId === String(stream.id)));
+    }
+  }
+
+  function failoverStream(stream, reason) {
+    const streamId = String(stream && stream.id || "");
+    if (!stream || currentStream !== stream || failedStreamIds.has(streamId)) return;
+    failedStreamIds.add(streamId);
+    clearMediaErrorHandler();
+    destroyHls();
+
+    const candidates = playbackData && Array.isArray(playbackData.streams)
+      ? playbackData.streams : [];
+    const next = candidates.find(candidate => candidate && candidate.url
+      && !failedStreamIds.has(String(candidate.id || "")));
+    if (!next) {
+      const detail = reason ? `${reason} ` : "";
+      setError(
+        "Nenhuma fonte respondeu",
+        `${detail}Todas as fontes disponíveis falharam. Tente novamente mais tarde.`,
+      );
+      return;
+    }
+
+    markSelectedServer(next);
+    setLoading("Trocando de fonte", `A fonte não respondeu. Tentando ${next.label || "outro servidor"}…`);
+    playStream(next);
+  }
+
   function playStream(stream) {
     currentStream = stream;
     errorLayer.hidden = true;
     loading.hidden = false;
     loadingTitle.textContent = `Conectando a ${stream.label || "um servidor"}`;
     loadingMessage.textContent = stream.quality ? `Qualidade ${stream.quality}p` : "Aguarde enquanto a fonte inicia…";
+    clearMediaErrorHandler();
     destroyHls();
     video.pause();
     video.removeAttribute("src");
@@ -149,30 +193,33 @@
     const mediaType = String(stream.media_type || "").toLowerCase();
     const isHls = mediaType === "hls" || /\.m3u8(?:$|[?#])/i.test(stream.url || "");
     if (mediaType === "dash" || /\.mpd(?:$|[?#])/i.test(stream.url || "")) {
-      setError("Formato ainda não suportado", "Esta fonte usa DASH. Escolha outro servidor ou tente em um navegador compatível.");
+      failoverStream(stream, "Esta fonte usa DASH, formato ainda não suportado pelo player.");
       return;
     }
 
     if (isHls && window.Hls && window.Hls.isSupported()) {
-      currentHls = new window.Hls({ enableWorker: true, lowLatencyMode: false });
-      currentHls.attachMedia(video);
-      currentHls.on(window.Hls.Events.MEDIA_ATTACHED, () => {
-        if (!currentHls) return;
-        currentHls.loadSource(stream.url);
+      const hls = new window.Hls({ enableWorker: true, lowLatencyMode: false });
+      currentHls = hls;
+      hls.attachMedia(video);
+      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => {
+        if (currentHls !== hls) return;
+        hls.loadSource(stream.url);
       });
-      currentHls.on(window.Hls.Events.ERROR, (_event, data) => {
-        if (data && data.fatal) {
-          setError("A fonte não respondeu", "A transmissão pode ter expirado. Escolha outro servidor ou tente novamente.");
+      hls.on(window.Hls.Events.ERROR, (_event, data) => {
+        if (currentHls === hls && data && data.fatal) {
+          failoverStream(stream, "A fonte de vídeo não respondeu.");
         }
       });
     } else if (!isHls || video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = stream.url;
       video.load();
     } else {
-      setError("HLS não suportado", "Este navegador não consegue reproduzir HLS. Tente outro servidor ou outro navegador.");
+      failoverStream(stream, "HLS não é suportado neste navegador.");
       return;
     }
 
+    mediaErrorHandler = () => failoverStream(stream, "A fonte de vídeo falhou.");
+    video.addEventListener("error", mediaErrorHandler, { once: true });
     const onReady = () => {
       loading.hidden = true;
       video.removeEventListener("loadedmetadata", onReady);
@@ -186,6 +233,8 @@
 
   function renderServers(streams, recommended) {
     serverList.replaceChildren();
+    currentStream = null;
+    failedStreamIds.clear();
     const safeStreams = Array.isArray(streams) ? streams.filter(item => item && item.url) : [];
     serverPanel.hidden = safeStreams.length === 0;
     serverCount.textContent = safeStreams.length === 1 ? "1 fonte" : `${safeStreams.length} fontes`;
@@ -194,6 +243,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "server-button";
+      button.dataset.streamId = String(stream.id || "");
       button.setAttribute("role", "listitem");
       const isRecommended = stream.id === recommended || (!recommended && index === 0);
       button.setAttribute("aria-pressed", "false");
@@ -218,10 +268,8 @@
       button.appendChild(quality);
 
       button.addEventListener("click", () => {
-        for (const sibling of serverList.querySelectorAll(".server-button")) {
-          sibling.setAttribute("aria-pressed", "false");
-        }
-        button.setAttribute("aria-pressed", "true");
+        failedStreamIds.delete(String(stream.id || ""));
+        markSelectedServer(stream);
         playStream(stream);
       });
       serverList.appendChild(button);
@@ -265,7 +313,12 @@
         setError("Nenhuma fonte disponível", "Tente novamente mais tarde ou confira se o título está disponível.");
       }
     } catch (error) {
-      setError("Não foi possível carregar o vídeo", error && error.message || "Tente novamente em instantes.");
+      const message = error && error.message || "Tente novamente em instantes.";
+      if (error && (error.status === 502 || error.status === 503)) {
+        setError("Fontes temporariamente indisponíveis", message);
+        return;
+      }
+      setError("Não foi possível carregar o vídeo", message);
     }
   }
 

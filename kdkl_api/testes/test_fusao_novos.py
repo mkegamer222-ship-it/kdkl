@@ -14,9 +14,9 @@ from .test_fusao import BaseFusao
 class TestComparadorEAudio(BaseFusao):
     def test_comparador_agrupa_fontes(self):
         dados = self.registro.comparador.comparar(603, "movie", verificar=False)
-        self.assertEqual(dados["total_fontes"], 2)
+        self.assertEqual(dados["total_fontes"], 3)
         nomes = {fonte["provedor"] for fonte in dados["fontes"]}
-        self.assertEqual(nomes, {"alfa", "beta"})
+        self.assertEqual(nomes, {"alfa", "beta", "gama"})
         self.assertTrue(all("qualidades" in fonte for fonte in dados["fontes"]))
         self.assertIsNotNone(dados["recomendada"])
 

@@ -8,7 +8,7 @@ O blueprint `render.yaml` é a configuração de produção recomendada: um serv
 
 1. Envie o repositório para o GitHub e, no Render, crie um **Blueprint** selecionando esse repositório.
 2. Revise o `render.yaml`. Ele configura `healthCheckPath: /health/ready`, `KDKL_CHAVE` e `KDKL_EMBED_SECRET` gerados automaticamente, desativa mapas de demonstração e monta o volume em `/var/data`.
-3. No painel do serviço, crie a variável secreta `TMDB_API_KEY` (chave v3) ou `TMDB_BEARER` (token v4). Sem credencial TMDB, a resolução de IDs IMDb e os metadados TMDB não funcionam.
+3. No painel do serviço, crie a variável secreta `TMDB_API_KEY` (chave v3) ou `TMDB_BEARER` (token v4). Além de resolver IDs IMDb e enriquecer metadados, essa credencial habilita a busca de fontes alternativas pelo título quando nenhum vínculo/provedor local fornecer metadados.
 4. Espere o primeiro deploy. O comando inicial sincroniza os mapas locais e sobe a API em `0.0.0.0:$PORT`.
 5. Use a URL HTTPS do serviço. `RENDER_EXTERNAL_URL` é usado para gerar o `iframe`; se usar domínio customizado, defina `KDKL_PUBLIC_BASE_URL` com a URL pública HTTPS final.
 6. Para restringir a incorporação, defina `KDKL_EMBED_ALLOWED_ORIGINS` como lista separada por vírgulas, por exemplo `https://site.example,https://app.example`.

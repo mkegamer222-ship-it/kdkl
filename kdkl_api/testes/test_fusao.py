@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from ..modelos import Referencia
 from ..registro import Registro
 from .fakes import (
     CATALOGO_MATRIX,
@@ -54,6 +55,22 @@ class BaseFusao(unittest.TestCase):
             tmdb_id=1622, tipo="tv", provedor="gama", ref={"id": "s1"},
             titulo="Supernatural", ano=2005, confianca=0.95, verificado=True,
         )
+
+
+class _TMDBLookupFake:
+    configurado = True
+
+    def detalhes(self, tmdb_id: int, tipo: str) -> dict:
+        titulo = "Supernatural" if tipo == "tv" else "Matrix"
+        original = "Supernatural" if tipo == "tv" else "The Matrix"
+        ano = 2005 if tipo == "tv" else 1999
+        return {
+            "tmdb_id": tmdb_id,
+            "tipo": tipo,
+            "titulo": titulo,
+            "titulo_original": original,
+            "ano": ano,
+        }
 
 
 class TestBusca(BaseFusao):
@@ -120,7 +137,9 @@ class TestReproducao(BaseFusao):
             tmdb_id=603, tipo="movie", posicao=1200, duracao=8160,
             provedor="alfa", ref={"id": "a1"}, titulo="Matrix", ano=1999,
         )
-        dados = self.registro.reproducao.tocar(603, "movie", verificar=False)
+        dados = self.registro.reproducao.tocar(
+            603, "movie", verificar=False, provedores="alfa,beta",
+        )
         self.assertEqual(dados["fontes"], ["alfa"])
         self.assertIn("beta", dados["erros"])
         self.assertGreaterEqual(len(dados["faixas"]), 2)
@@ -128,6 +147,32 @@ class TestReproducao(BaseFusao):
         self.assertEqual(dados["recomendada"]["qualidade"], 1080)
         self.assertEqual(dados["retomar"]["posicao"], 1200)
         self.assertTrue(all(f["pontuacao"] > 0 for f in dados["faixas"]))
+
+    def test_busca_fontes_sem_vinculo_por_titulo_tmdb(self):
+        self.registro.tmdb = _TMDBLookupFake()
+        dados = self.registro.reproducao.tocar(900001, "movie", verificar=False)
+        self.assertEqual(set(dados["fontes"]), {"alfa", "beta", "gama"})
+        self.assertTrue(all(provedor.buscas > 0 for provedor in (self.alfa, self.beta, self.gama)))
+        self.assertTrue(any("fonte localizada por título/ano" in aviso for aviso in dados["avisos"]))
+
+    def test_falha_fenix_faz_fallback_para_outro_provedor(self):
+        fenix = ProvedorFake(
+            self.config, self.registro.grafo, "fenixflix", [CATALOGO_MATRIX], falhar=True,
+        )
+        fenix.resolver_tmdb_direto = True
+        fenix.resolver_tmdb = lambda tmdb_id, tipo, temporada=None, episodio=None: Referencia(
+            "fenixflix", "a1", tipo=tipo, temporada=temporada, episodio=episodio,
+        )
+        self.registro._provedores = {"fenixflix": fenix, "alfa": self.alfa}
+        self.assertFalse(self.registro.tmdb.configurado)
+
+        dados = self.registro.reproducao.tocar(
+            900002, "movie", verificar=False, provedores=["fenixflix", "alfa"],
+        )
+        self.assertEqual(dados["fontes"], ["alfa"])
+        self.assertEqual(dados["diretos"], ["fenixflix"])
+        self.assertIn("fenixflix", dados["erros"])
+        self.assertGreater(self.alfa.buscas, 0)
 
     def test_faixas_deduplicadas(self):
         self.registro.grafo.registrar(

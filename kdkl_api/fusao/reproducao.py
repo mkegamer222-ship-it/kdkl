@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from ..erros import ErroNaoEncontrado, ErroProvedor, ErroValidacao
+from ..erros import ErroNaoEncontrado, ErroProvedor, ErroValidacao, ProvedorIndisponivel
 from ..modelos import Referencia, chave_tmdb, normalizar_tipo
 from ..util import (
     detectar_audio,
@@ -14,6 +14,7 @@ from ..util import (
     inteiro,
     normalizar_audio,
     normalizar_audios,
+    similaridade,
     sondar_url,
 )
 
@@ -22,6 +23,104 @@ class FusaoReproducao:
     def __init__(self, registro, historico):
         self.registro = registro
         self.historico = historico
+
+    @staticmethod
+    def _anos_compativeis(ano_a, ano_b, tolerancia: int = 2) -> bool:
+        try:
+            return abs(int(ano_a) - int(ano_b)) <= tolerancia
+        except (TypeError, ValueError):
+            return True
+
+    def _resolver_por_titulo(
+        self,
+        nome_provedor: str,
+        *,
+        titulos: list[str],
+        ano: int | None,
+        tipo: str,
+        temporada: int | None,
+        episodio: int | None,
+    ) -> Referencia | None:
+        """Resolve mapas ausentes pesquisando e validando no próprio provedor."""
+
+        consultas = list(dict.fromkeys(
+            texto.strip() for texto in titulos if isinstance(texto, str) and texto.strip()
+        ))
+        if not consultas:
+            return None
+        provedor = self.registro.provedor(nome_provedor)
+        candidatos: dict[str, tuple[float, int, Referencia]] = {}
+
+        erros_busca: list[Exception] = []
+        for consulta in consultas[:2]:
+            try:
+                resultados = provedor.buscar(consulta, limite=10)
+            except Exception as exc:  # noqa: BLE001 - tenta o título alternativo
+                erros_busca.append(exc)
+                continue
+            for item in resultados or []:
+                titulo_item = getattr(item, "titulo", "")
+                ref_bruta = getattr(item, "ref", None)
+                if not titulo_item or ref_bruta is None:
+                    continue
+                try:
+                    ref = Referencia.de_dict(ref_bruta, provedor=nome_provedor)
+                except (TypeError, ValueError):
+                    continue
+                if not ref.id or ref.provedor != nome_provedor:
+                    continue
+                tipo_item = normalizar_tipo(
+                    getattr(item, "tipo", None)
+                    or ref.extras.get("type")
+                    or ref.extras.get("kind")
+                )
+                if tipo_item and tipo_item != tipo:
+                    continue
+                ano_item = getattr(item, "ano", None)
+                if ano and ano_item and not self._anos_compativeis(ano, ano_item):
+                    continue
+                pontuacao = max(similaridade(titulo, titulo_item) for titulo in consultas)
+                if pontuacao < 0.88:
+                    continue
+                try:
+                    diferenca_ano = abs(int(ano) - int(ano_item)) if ano and ano_item else 99
+                except (TypeError, ValueError):
+                    diferenca_ano = 99
+                atual = candidatos.get(ref.id)
+                candidato = (pontuacao, -diferenca_ano, ref)
+                if atual is None or candidato[:2] > atual[:2]:
+                    candidatos[ref.id] = candidato
+
+        ultimo_erro = erros_busca[-1] if erros_busca and not candidatos else None
+        ordenados = sorted(candidatos.values(), key=lambda item: (item[0], item[1]), reverse=True)
+        for _, _, ref in ordenados[:5]:
+            try:
+                ficha = provedor.detalhar(ref)
+            except ErroNaoEncontrado:
+                continue
+            except Exception as exc:  # noqa: BLE001 - tenta o próximo candidato
+                ultimo_erro = exc
+                continue
+            if normalizar_tipo(getattr(ficha, "tipo", None)) != tipo:
+                continue
+            titulo_ficha = getattr(ficha, "titulo", "")
+            if max((similaridade(titulo, titulo_ficha) for titulo in consultas), default=0.0) < 0.88:
+                continue
+            if ano and getattr(ficha, "ano", None) and not self._anos_compativeis(ano, ficha.ano):
+                continue
+            ref_validada = getattr(ficha, "ref", None)
+            if ref_validada is None:
+                continue
+            try:
+                ref_validada = Referencia.de_dict(ref_validada, provedor=nome_provedor)
+            except (TypeError, ValueError):
+                continue
+            if not ref_validada.id or ref_validada.provedor != nome_provedor:
+                continue
+            return ref_validada.com(temporada=temporada, episodio=episodio)
+        if ultimo_erro is not None:
+            raise ultimo_erro
+        return None
 
     @property
     def preferencias(self):
@@ -88,6 +187,7 @@ class FusaoReproducao:
         refs = self.registro.grafo.refs(tmdb_id, tipo, temporada)
         alvos = {nome: refs[nome] for nome in selecionados if nome in refs}
         diretos: list[str] = []
+        erros_resolucao: dict[str, str] = {}
         for nome in selecionados:
             if nome in alvos:
                 continue
@@ -95,16 +195,107 @@ class FusaoReproducao:
             if not getattr(provedor, "resolver_tmdb_direto", False):
                 continue
             try:
-                alvos[nome] = provedor.resolver_tmdb(
+                ref_direta = provedor.resolver_tmdb(
                     tmdb_id, tipo, temporada=temporada, episodio=episodio
                 )
-                diretos.append(nome)
-            except Exception as exc:  # noqa: BLE001
+                if ref_direta is not None:
+                    alvos[nome] = ref_direta
+                    diretos.append(nome)
+            except Exception as exc:  # noqa: BLE001 - tenta fallback por título
                 avisos_auto.append(f"{nome}: nao resolveu TMDB direto: {exc}")
+                erros_resolucao[nome] = f"{type(exc).__name__}: {exc}"
+
+        sem_vinculo = [nome for nome in selecionados if nome not in alvos]
+        dados_tmdb = {}
+        titulo_grafo = str((entrada or {}).get("titulo") or "").strip()
+        titulo_original_grafo = str((entrada or {}).get("titulo_original") or "").strip()
+        ano_alvo = (entrada or {}).get("ano")
+        if sem_vinculo and self.registro.tmdb.configurado:
+            try:
+                dados_tmdb = self.registro.tmdb.detalhes(tmdb_id, tipo)
+            except Exception as exc:  # noqa: BLE001 - vínculos existentes ainda podem tocar
+                erros_resolucao["tmdb"] = f"{type(exc).__name__}: {exc}"
+                avisos_auto.append(f"TMDB: nao foi possivel buscar metadados para procurar outras fontes: {exc}")
+
+        dados_provedor = {}
+        tem_titulo = bool(
+            titulo_grafo
+            or titulo_original_grafo
+            or dados_tmdb.get("titulo")
+            or dados_tmdb.get("titulo_original")
+        )
+        if sem_vinculo and not tem_titulo:
+            for nome in self.registro.ordem_provedores(list(alvos)):
+                try:
+                    ficha = self.registro.provedor(nome).detalhar(alvos[nome])
+                except ErroNaoEncontrado:
+                    continue
+                except Exception as exc:  # noqa: BLE001 - tenta metadados de outra fonte
+                    erros_resolucao[nome] = f"{type(exc).__name__}: {exc}"
+                    avisos_auto.append(f"{nome}: nao foi possivel obter título para buscar outras fontes: {exc}")
+                    continue
+                if normalizar_tipo(getattr(ficha, "tipo", None)) != tipo:
+                    continue
+                if not str(getattr(ficha, "titulo", "") or "").strip():
+                    continue
+                dados_provedor = {
+                    "titulo": getattr(ficha, "titulo", ""),
+                    "titulo_original": getattr(ficha, "titulo_original", ""),
+                    "ano": getattr(ficha, "ano", None),
+                }
+                break
+
+        titulos_alvo = list(dict.fromkeys(
+            texto for texto in (
+                titulo_grafo,
+                titulo_original_grafo,
+                str(dados_tmdb.get("titulo") or "").strip(),
+                str(dados_tmdb.get("titulo_original") or "").strip(),
+                str(dados_provedor.get("titulo") or "").strip(),
+                str(dados_provedor.get("titulo_original") or "").strip(),
+            ) if texto
+        ))
+        ano_alvo = ano_alvo or dados_tmdb.get("ano") or dados_provedor.get("ano")
+
+        if sem_vinculo and titulos_alvo:
+            tarefas_resolucao = {
+                nome: (lambda nome=nome: self._resolver_por_titulo(
+                    nome,
+                    titulos=titulos_alvo,
+                    ano=ano_alvo,
+                    tipo=tipo,
+                    temporada=temporada,
+                    episodio=episodio,
+                ))
+                for nome in sem_vinculo
+            }
+            refs_encontradas, erros_busca = executar_paralelo(
+                tarefas_resolucao,
+                timeout=self.registro.config.timeout_rede + 10,
+                paralelo=self.registro.config.paralelo,
+            )
+            for nome, ref_encontrada in refs_encontradas.items():
+                if ref_encontrada is not None:
+                    alvos[nome] = ref_encontrada
+                    erros_resolucao.pop(nome, None)
+                    avisos_auto.append(f"{nome}: fonte localizada por título/ano")
+            erros_resolucao.update(erros_busca)
+        elif sem_vinculo:
+            avisos_auto.append(
+                "fontes sem vínculo não podem ser pesquisadas sem metadados de título; "
+                "configure TMDB_API_KEY ou TMDB_BEARER ou sincronize o grafo"
+            )
+
         if not alvos:
+            if erros_resolucao:
+                raise ProvedorIndisponivel(
+                    "unificado",
+                    "não foi possível consultar os provedores para localizar uma fonte",
+                    detalhe="; ".join(f"{nome}: {erro}" for nome, erro in sorted(erros_resolucao.items())),
+                )
             raise ErroNaoEncontrado(
                 f"TMDB {tipo}:{tmdb_id} nao tem vinculo com os provedores selecionados",
-                detalhe="sincronize os vinculos ou use um provedor com resolucao direta por TMDB",
+                detalhe="sincronize os vínculos ou configure TMDB_API_KEY/TMDB_BEARER para buscar por título",
             )
         if diretos:
             avisos_auto.append(
@@ -174,9 +365,9 @@ class FusaoReproducao:
         servidores = self._montar_servidores(faixas)
 
         if not faixas:
-            raise ErroProvedor(
+            raise ProvedorIndisponivel(
                 "unificado",
-                "nenhum provedor liberou uma faixa reproduzivel",
+                "nenhum provedor liberou uma faixa reproduzível",
                 detalhe="; ".join(avisos) or "sem detalhes",
             )
 

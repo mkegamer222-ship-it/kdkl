@@ -30,7 +30,7 @@ Uma API com backend em Python e cliente oficial para Node.js que reúne **quatro
 
 - **Busca federada** nos catálogos dos quatro provedores, com deduplicação por provedor e agrupamento por identidade TMDB ou por título/ano compatíveis.
 - **Ficha fundida**: um único registro canônico (`tmdb:{tipo}:{id}`) com metadados, temporadas, episódios, disponibilidade e referências diretas por TMDB.
-- **Reprodução com failover e ranking**: consulta os provedores vinculados e também provedores com resolução direta por TMDB, deduplica URLs, testa streams com `Range` e ordena por qualidade, áudio, provedor, verificação e latência.
+- **Reprodução com failover e ranking**: consulta vínculos e provedores com resolução direta por TMDB; para fontes sem vínculo, pesquisa por título/ano usando metadados locais ou TMDB. Uma falha não impede outros provedores. URLs são deduplicadas, streams podem ser testados com `Range` e as faixas são ordenadas por qualidade, áudio, provedor, verificação e latência.
 - **Preferências de qualidade e áudio**: ordem de resolução preferida (padrão 2160 → 1080 → 720 → 480) e de áudio (padrão dublado → nacional → legendado → original), com pesos configuráveis.
 - **Servidores automáticos**: escolhe a melhor faixa de cada provedor e entrega uma lista neutra com **Servidor Principal**, **Servidor 1**, **Servidor 2** e assim por diante, sem expor o nome da API no seletor.
 - **Comparador de fontes**: mostra, por provedor, qualidades, áudios (incluindo dublado/nacional), streams verificados e a melhor opção.
@@ -119,7 +119,7 @@ O addon não oferece catálogo de busca por texto, nem endpoint de progresso. Qu
 
 Uma busca retorna um grupo por título, não quatro listas separadas. O agrupamento usa o grafo quando existe e, quando não existe, compara tipo, ano e similaridade de título normalizado (artigos, acentos e pontuação são removidos).
 
-A busca do FenixFlix é limitada ao catálogo em cache. Para títulos fora dele, use um TMDB ID conhecido e `/v1/tocar` ou `/v1/titulo`, que acionam a resolução direta.
+A busca textual do FenixFlix é limitada ao catálogo em cache. A reprodução federada tenta primeiro os vínculos/diretos e, para outros provedores, pode pesquisar o título obtido do grafo ou do TMDB; configure `TMDB_API_KEY` ou `TMDB_BEARER` para descoberta de alternativas quando não houver metadados locais. FenixFlix é apenas uma das fontes selecionadas.
 
 ```powershell
 python -m kdkl_api buscar "matrix" --limite 10
@@ -721,7 +721,7 @@ A suíte é offline: usa provedores falsos e um servidor em porta efêmera. Nenh
 python -m unittest discover -s kdkl_api/testes -t . -v
 ```
 
-Cobertura atual: **109 testes Python** offline de busca, fusão de metadados, temporadas, reprodução, áudio, qualidade, preferências, favoritos, identidade TMDB/IMDb, tokens HMAC, rate limit, saúde, player embed, segurança HTTP e rotas públicas/privadas.
+Cobertura atual: **119 testes Python** offline de busca, fusão de metadados, temporadas, reprodução multi-provedor, URLs TMDB/IMDb, áudio, qualidade, preferências, favoritos, tokens HMAC, rate limit, saúde, player embed, segurança HTTP e rotas públicas/privadas.
 
 ### Testes do SDK Node.js
 
@@ -740,7 +740,7 @@ Eles cobrem query/booleanos, autenticação, reprodução e servidores, POST/DEL
 - Conteúdo VIP, aluguel, login ou região restrita pode falhar mesmo com o vínculo correto; a API reporta o erro do provedor em vez de inventar uma URL.
 - O scraping do PipocaTube depende do HTML atual; mudanças de layout quebram a extração.
 - O token guest do ZappTV expira. O adaptador tenta renovar em `401/403`; se o estado estiver corrompido, remova `dados/zapptv_state.json` e tente de novo.
-- O FenixFlix é um addon Stremio sem busca textual e sem endpoint de progresso. A busca cobre o catálogo em cache; a reprodução e a ficha funcionam por TMDB ID direto. O catálogo é rotativo e pode devolver `streams: []` para um título em determinado momento.
+- O FenixFlix é um addon Stremio sem busca textual e sem endpoint de progresso. A busca cobre o catálogo em cache; a reprodução e a ficha funcionam por TMDB ID direto. O catálogo é rotativo e pode devolver `streams: []`; os outros provedores são tentados por vínculos ou busca de título, mas cada catálogo pode falhar/estar indisponível.
 - O catálogo FenixFlix é limitado e as chamadas são espaçadas (2 s por padrão) para não sobrecarregar o serviço. Não faça varreduras em massa.
 - O grafo só conhece o que foi importado ou vinculado. Não existe enumeração completa do catálogo de cada serviço.
 - A API não faz bypass de DRM, não decifra conteúdo protegido além do envelope do próprio protocolo e não armazena credenciais de usuário.

@@ -9,7 +9,8 @@ Backend Python com uma interface web responsiva de duas abas: **Player** (Strang
 - Interface em `/` com duas abas, seleção dos dois títulos de demonstração e snippet de iframe copiável; `/docs` abre a documentação e `/api` lista as rotas em JSON.
 - API pública de leitura em `/api/v1/*`; não expõe `KDKL_CHAVE` nem referências internas de provedores.
 - API privada existente em `/v1/*`, protegida por `KDKL_CHAVE` em produção.
-- IDs aceitos: `tmdb:movie:603`, `tmdb:tv:1622`, `imdb:tt0133093` ou `tt0133093`. IDs IMDb são resolvidos no servidor via TMDB.
+- IDs aceitos: `tmdb:movie:603`, `tmdb:tv:1622`, `imdb:tt0133093`, `tt0133093` e URLs de título do TMDB/IMDb. Links são analisados localmente; IDs IMDb são resolvidos no servidor via TMDB.
+- Reprodução federada: tenta vínculos existentes, resolução direta e busca por título nos outros provedores ativos; uma fonte que falha não impede as demais. Para descobrir fontes, usa títulos/anos do grafo, de provedores disponíveis ou do TMDB; credenciais TMDB cobrem títulos ainda sem metadados locais.
 - Player próprio em `/embed/{id}`. A rota recusa navegação fora de iframe; fontes de playback exigem um token HMAC curto, escopado ao título/episódio.
 - MP4 e HLS no player, com HLS.js servido localmente. DASH é sinalizado como não suportado.
 - Limite de requisições públicas e rotas `/health/live` e `/health/ready`.
@@ -25,7 +26,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Configure as variáveis de ambiente (veja [`.env.example`](.env.example)). Para IDs IMDb e metadados oficiais, defina `TMDB_API_KEY` ou `TMDB_BEARER`. Inicie:
+Configure as variáveis de ambiente (veja [`.env.example`](.env.example)). Defina `TMDB_API_KEY` ou `TMDB_BEARER` para resolver URLs/IDs IMDb e obter metadados; isso também habilita descoberta alternativa quando o título não está no grafo nem pode ser obtido de outro provedor. Inicie:
 
 ```bash
 export KDKL_CHAVE="chave-privada-local"
@@ -43,13 +44,14 @@ Base local: `http://127.0.0.1:8787`.
 | --- | --- | --- |
 | `GET` | `/api/v1/health` | Saúde pública/uptime. |
 | `GET` | `/api/v1/search?q=matrix&type=movie` | Busca agregada. |
-| `GET` | `/api/v1/resolve/imdb:tt0133093` | Resolve IMDb → TMDB. |
+| `GET` | `/api/v1/resolve/imdb:tt0133093` | Resolve IMDb → TMDB. Também aceita URL de título oficial. |
+| `GET` | `/api/v1/resolve/https%3A%2F%2Fwww.themoviedb.org%2Fmovie%2F603-the-matrix` | Resolve uma URL do TMDB para a identidade canônica. |
 | `GET` | `/api/v1/content/tmdb:movie:603` | Ficha pública por TMDB ou IMDb. |
 | `GET` | `/api/v1/embed/imdb:tt0133093` | Cria URL e snippet do iframe. |
 | `GET` | `/api/v1/playback/{id}` | Fontes de mídia; exige `X-KDKL-Embed-Token` do player. |
 | `GET` | `/embed/{id}` | Player; exige header de navegação `Sec-Fetch-Dest: iframe`. |
 
-IDs TMDB numéricos precisam de `type=movie|tv`; o formato canônico já inclui o tipo. Para série, use `season` e `episode` no endpoint de embed:
+IDs TMDB numéricos precisam de `type=movie|tv`; o formato canônico já inclui o tipo. Links aceitos são páginas de título do `themoviedb.org` (`/movie/{id}-slug` ou `/tv/{id}-slug`) e do IMDb (`/title/tt...`). Ao enviar uma URL como segmento de rota, codifique caracteres reservados (por exemplo, `/` como `%2F`). O servidor não acessa a URL fornecida: apenas valida domínio, caminho e ID. Para série, use `season` e `episode` no endpoint de embed:
 
 ```text
 GET /api/v1/embed/tmdb:tv:1622?season=1&episode=1
