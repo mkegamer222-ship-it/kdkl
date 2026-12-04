@@ -3,219 +3,211 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0c10">
-  <title>KDKL Studio · Player e API</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f7f6">
+  <meta name="description" content="Gere embeds de filmes e séries com a API KDKL.">
+  <title>KDKL · Embed API</title>
   <link rel="stylesheet" href="/assets/app.css">
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
-  <div class="ambient ambient-a" aria-hidden="true"></div>
-  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="KDKL, início">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span class="brand-name">KDKL <small>EMBED API</small></span>
+    </a>
 
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="KDKL Studio, início">
-        <span class="brand-mark">K</span>
-        <span class="brand-wordmark"><strong>KDKL</strong><small>PLAYER STUDIO</small></span>
-      </a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a class="nav-link is-active" href="/" data-tab="player" aria-current="page">Playground</a>
+      <a class="nav-link" href="/docs" data-tab="docs">Documentação</a>
+    </nav>
 
-      <nav class="tabs" role="tablist" aria-label="Seções principais">
-        <button class="tab-button is-active" id="tab-player" type="button" role="tab"
-                aria-selected="true" aria-controls="panel-player" data-tab="player">
-          <span class="tab-icon" aria-hidden="true">▶</span> Player
-        </button>
-        <button class="tab-button" id="tab-docs" type="button" role="tab"
-                aria-selected="false" aria-controls="panel-docs" data-tab="docs">
-          <span class="tab-icon tab-icon-doc" aria-hidden="true">≡</span> Documentação
-        </button>
-      </nav>
+    <div class="api-status" id="api-status" data-state="checking" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-label">Verificando API</span>
+    </div>
+  </header>
 
-      <div class="top-status" id="api-status" data-state="checking" aria-live="polite">
-        <span class="status-light" aria-hidden="true"></span>
-        <span class="status-label">Verificando API</span>
-      </div>
-    </header>
-
-    <main>
-      <section class="tab-panel" id="panel-player" role="tabpanel" aria-labelledby="tab-player">
-        <div class="hero-row">
+  <main>
+    <section class="page-panel" id="panel-player" aria-labelledby="hero-title">
+      <div class="hero">
+        <img class="hero-image" src="https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg" alt="" referrerpolicy="no-referrer">
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-content">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-line"></span> REPRODUÇÃO POR EMBED</div>
-            <h1>Seu player.<br><span>Seu espaço.</span></h1>
-            <p>Teste o player em iframe com dois IDs TMDB de exemplo. A reprodução consulta as fontes disponíveis na API — sem stream de demonstração.</p>
-            <button class="text-link" type="button" data-open-tab="docs">
-              Como integrar <span aria-hidden="true">↗</span>
-            </button>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> KDKL PLAYER EMBED</p>
+            <h1 id="hero-title">Um ID.<br><span>Um embed.</span></h1>
+            <p>Gere um player responsivo para filmes e séries usando o ID do TMDB. Escolha um exemplo e teste aqui.</p>
+            <a class="button button-light" href="/docs#integracao" data-open-tab="docs">Ver como integrar <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="hero-note" aria-label="Player integrado à API">
-            <div class="hero-note-icon" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div><span class="hero-note-kicker">KDKL EMBED</span><strong>Player via API</strong><small>O resultado depende das fontes disponíveis.</small></div>
-            <span class="hero-note-number" aria-hidden="true">01</span>
+          <div class="hero-caption">
+            <span class="hero-caption-label">SÉRIE EM DESTAQUE</span>
+            <strong>Stranger Things</strong>
+            <span>TMDB · 66732</span>
           </div>
         </div>
+      </div>
 
-        <div class="studio-grid">
-          <section class="player-column" aria-label="Player de exemplo">
-            <div class="player-frame-shell">
-              <div class="frame-chrome">
-                <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                <span class="frame-path"><span class="lock-icon" aria-hidden="true">◆</span> KDKL / EMBED</span>
-                <span class="frame-live"><i></i> IFRAME ATIVO</span>
+      <div class="page-content">
+        <section class="playground" aria-labelledby="playground-title">
+          <header class="section-heading">
+            <div>
+              <p class="eyebrow eyebrow-dark">EXPERIMENTE</p>
+              <h2 id="playground-title">Teste o player</h2>
+              <p>São embeds reais. A reprodução depende das fontes disponíveis.</p>
+            </div>
+            <div class="type-switch" role="group" aria-label="Escolher exemplo">
+              <button type="button" data-example="stranger-things" aria-pressed="true">Série</button>
+              <button type="button" data-example="fight-club" aria-pressed="false">Filme</button>
+            </div>
+          </header>
+
+          <div class="preview-grid">
+            <section class="preview-card" aria-label="Prévia do player">
+              <div class="preview-toolbar">
+                <span class="preview-state"><i aria-hidden="true"></i> PRÉVIA AO VIVO</span>
+                <span class="preview-id" id="current-id">tmdb:tv:66732</span>
               </div>
-              <div class="frame-viewport">
+              <div class="player-viewport">
                 <iframe id="player-frame"
                         title="Player KDKL — Stranger Things"
                         allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                         allowfullscreen
+                        loading="lazy"
                         referrerpolicy="strict-origin-when-cross-origin"></iframe>
               </div>
-            </div>
-
-            <div class="now-playing-bar">
-              <div class="now-playing-copy">
-                <span class="now-playing-kicker">EXEMPLO SELECIONADO</span>
-                <strong id="current-title">Stranger Things</strong>
-                <span id="current-meta">Série · Temporada 1 · Episódio 1</span>
+              <div class="preview-footer">
+                <div class="selected-title">
+                  <strong id="current-title">Stranger Things</strong>
+                  <span id="current-meta">Série · Temporada 1 · Episódio 1</span>
+                </div>
+                <div class="preview-actions">
+                  <button class="button button-quiet" id="reload-player" type="button" title="Recarregar o player">Recarregar</button>
+                  <button class="button button-primary" id="copy-embed" type="button">Copiar iframe</button>
+                </div>
               </div>
-              <div class="now-playing-actions">
-                <button class="button button-quiet" id="reload-player" type="button" title="Recarregar o player">
-                  <span aria-hidden="true">↻</span><span class="button-label">Recarregar</span>
+              <details class="snippet-details">
+                <summary>Ver código do iframe <span aria-hidden="true">⌄</span></summary>
+                <pre><code id="embed-code"></code></pre>
+              </details>
+            </section>
+
+            <aside class="examples-panel" aria-labelledby="examples-title">
+              <div class="examples-heading">
+                <div><p class="eyebrow eyebrow-dark">TMDB</p><h3 id="examples-title">Exemplos prontos</h3></div>
+                <span class="examples-count">02</span>
+              </div>
+              <div class="example-list">
+                <button class="example-card is-selected" type="button" data-example="stranger-things" aria-pressed="true">
+                  <img src="https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg" alt="Pôster de Stranger Things" loading="lazy" referrerpolicy="no-referrer">
+                  <span class="example-copy">
+                    <span class="example-type">SÉRIE · 2016</span>
+                    <strong>Stranger Things</strong>
+                    <span>TMDB 66732</span>
+                    <small>Temporada 1 · Episódio 1</small>
+                  </span>
+                  <span class="example-arrow" aria-hidden="true">↗</span>
                 </button>
-                <button class="button button-primary" id="copy-embed" type="button">
-                  <span aria-hidden="true">▣</span><span id="copy-label">Copiar embed</span>
+                <button class="example-card" type="button" data-example="fight-club" aria-pressed="false">
+                  <img src="https://image.tmdb.org/t/p/w342/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" alt="Pôster de Clube da Luta" loading="lazy" referrerpolicy="no-referrer">
+                  <span class="example-copy">
+                    <span class="example-type">FILME · 1999</span>
+                    <strong>Clube da Luta</strong>
+                    <span>TMDB 550</span>
+                    <small>Sem temporada ou episódio</small>
+                  </span>
+                  <span class="example-arrow" aria-hidden="true">↗</span>
                 </button>
               </div>
-            </div>
-
-            <details class="embed-code-panel">
-              <summary><span>Ver snippet do iframe</span><span class="summary-chevron" aria-hidden="true">⌄</span></summary>
-              <pre><code id="embed-code">&lt;iframe src="/embed/tmdb%3Atv%3A66732?season=1&amp;episode=1" width="100%" height="560" allowfullscreen&gt;&lt;/iframe&gt;</code></pre>
-            </details>
-          </section>
-
-          <aside class="examples-panel" aria-labelledby="examples-heading">
-            <div class="panel-heading">
-              <div><span class="section-kicker">TESTE AO VIVO</span><h2 id="examples-heading">Escolha um exemplo</h2></div>
-              <span class="count-badge">02</span>
-            </div>
-
-            <div class="example-list">
-              <button class="example-card is-selected" type="button" data-example="stranger-things" aria-pressed="true">
-                <span class="poster poster-stranger" aria-hidden="true">
-                  <span class="poster-index">SÉRIE · 2016</span>
-                  <span class="poster-title">STRANGER<br>THINGS</span>
-                  <span class="poster-mark">HAWKINS, IN</span>
-                </span>
-                <span class="example-copy">
-                  <span class="example-kind">SÉRIE</span>
-                  <strong>Stranger Things</strong>
-                  <span class="example-id">TMDB <code>66732</code></span>
-                  <span class="example-detail">Temporada 1 · Episódio 1</span>
-                </span>
-                <span class="select-indicator" aria-hidden="true">↗</span>
-              </button>
-
-              <button class="example-card" type="button" data-example="fight-club" aria-pressed="false">
-                <span class="poster poster-fight" aria-hidden="true">
-                  <span class="poster-index">FILME · 1999</span>
-                  <span class="poster-title">CLUBE<br>DA LUTA</span>
-                  <span class="poster-mark">FIGHT CLUB</span>
-                </span>
-                <span class="example-copy">
-                  <span class="example-kind">FILME</span>
-                  <strong>Clube da Luta</strong>
-                  <span class="example-id">TMDB <code>550</code></span>
-                  <span class="example-detail">Fight Club · 1999</span>
-                </span>
-                <span class="select-indicator" aria-hidden="true">↗</span>
-              </button>
-            </div>
-
-            <div class="id-callout">
-              <span class="callout-icon" aria-hidden="true">#</span>
-              <div><strong>ID canônico</strong><code id="current-id">tmdb:tv:66732</code></div>
-              <span class="callout-check" aria-hidden="true">✓</span>
-            </div>
-            <p class="availability-note"><span class="note-dot" aria-hidden="true"></span> O iframe é real; a disponibilidade depende dos catálogos e das fontes ativas.</p>
-          </aside>
-        </div>
-
-        <div class="trust-strip">
-          <div class="trust-item"><span class="trust-icon">01</span><span><strong>Iframe obrigatório</strong><small>O player recusa abertura direta.</small></span></div>
-          <div class="trust-item"><span class="trust-icon">02</span><span><strong>Sessão temporária</strong><small>Playback protegido por token curto.</small></span></div>
-          <div class="trust-item"><span class="trust-icon">03</span><span><strong>Sem proxy de mídia</strong><small>O vídeo vem da fonte autorizada.</small></span></div>
-        </div>
-      </section>
-
-      <section class="tab-panel docs-panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
-        <div class="docs-heading">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> GUIA RÁPIDO</div>
-            <h1>Documentação<br><span>sem complicação.</span></h1>
-            <p>O essencial para identificar um título, abrir o player e integrar o iframe.</p>
+              <p class="availability-note">O player é servido pela KDKL; o vídeo vem da fonte ativa.</p>
+            </aside>
           </div>
-          <div class="docs-version"><span class="status-light" aria-hidden="true"></span><span>API pública <code>/api/v1</code></span></div>
-        </div>
+        </section>
 
-        <div class="docs-grid">
-          <article class="doc-card doc-card-wide" id="docs-ids">
-            <div class="doc-card-heading"><span class="doc-number">01</span><div><span class="section-kicker">IDENTIFICADORES</span><h2>Comece pelo ID</h2></div></div>
-            <p>Use o ID canônico TMDB. O tipo distingue filmes de séries.</p>
-            <div class="id-examples">
-              <button type="button" class="doc-id-button" data-load-example="stranger-things"><span class="doc-id-kind">SÉRIE</span><strong>Stranger Things</strong><code>tmdb:tv:66732</code><span class="doc-id-open">Abrir no player ↗</span></button>
-              <button type="button" class="doc-id-button" data-load-example="fight-club"><span class="doc-id-kind">FILME</span><strong>Clube da Luta</strong><code>tmdb:movie:550</code><span class="doc-id-open">Abrir no player ↗</span></button>
+        <section class="value-row" aria-label="Características do embed">
+          <div><span class="value-icon">01</span><span><strong>Um endpoint por tipo</strong><small>Filme ou episódio, sem configuração extra.</small></span></div>
+          <div><span class="value-icon">02</span><span><strong>Iframe pronto para copiar</strong><small>Snippet gerado pela API pública.</small></span></div>
+          <div><span class="value-icon">03</span><span><strong>Fontes com failover</strong><small>O player tenta a próxima fonte disponível.</small></span></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="page-panel docs-page" id="panel-docs" aria-labelledby="docs-title" hidden>
+      <div class="page-content docs-content">
+        <header class="docs-intro" id="integracao">
+          <p class="eyebrow eyebrow-dark">DOCUMENTAÇÃO RÁPIDA</p>
+          <h1 id="docs-title">Do TMDB ao iframe,<br><span>em uma chamada.</span></h1>
+          <p>Use o ID do TMDB, peça o snippet à API e incorpore o HTML retornado.</p>
+        </header>
+
+        <div class="embed-guides">
+          <article class="guide-card" id="filme">
+            <div class="guide-heading">
+              <img src="https://image.tmdb.org/t/p/w185/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+              <div><span class="guide-kicker">01 · FILME</span><h2>Incorporar um filme</h2><p>Sem temporada nem episódio.</p></div>
             </div>
-            <div class="doc-inline-note"><strong>URLs também funcionam:</strong> use IDs ou links de título do TMDB (<code>/movie/{id}</code>, <code>/tv/{id}</code>) e IMDb (<code>/title/tt...</code>). Para resolver IMDb e descobrir fontes alternativas pelo título, configure <code>TMDB_API_KEY</code> ou <code>TMDB_BEARER</code> no servidor.</div>
-          </article>
-
-          <article class="doc-card doc-card-dark" id="docs-embed">
-            <div class="doc-card-heading"><span class="doc-number">02</span><div><span class="section-kicker">PLAYER</span><h2>Incorpore em iframe</h2></div></div>
-            <p>O endpoint <code>/embed</code> precisa ser carregado em um iframe; abrir a URL como página retorna erro.</p>
-            <pre class="code-block"><code>&lt;iframe
-  src="https://SUA-API/embed/tmdb%3Atv%3A66732?season=1&amp;episode=1"
-  width="100%" height="560"
-  allow="autoplay; fullscreen; picture-in-picture"
-  allowfullscreen&gt;
-&lt;/iframe&gt;</code></pre>
-            <button class="button button-primary doc-copy-button" id="copy-doc-embed" type="button"><span aria-hidden="true">▣</span><span>Copiar exemplo</span></button>
-          </article>
-
-          <article class="doc-card" id="docs-api">
-            <div class="doc-card-heading"><span class="doc-number">03</span><div><span class="section-kicker">ENDPOINTS</span><h2>Rotas principais</h2></div></div>
-            <div class="endpoint-list">
-              <div><code>GET /api/v1/health</code><span>Estado da API</span></div>
-              <div><code>GET /api/v1/search?q=...</code><span>Buscar títulos</span></div>
-              <div><code>GET /api/v1/resolve/{id}</code><span>Resolver TMDB ou IMDb</span></div>
-              <div><code>GET /api/v1/content/{id}</code><span>Ficha e metadados</span></div>
-              <div><code>GET /api/v1/embed/{id}</code><span>Gerar snippet de embed</span></div>
-              <div><code>GET /api/v1/playback/{id}</code><span>Fontes do player — exige token</span></div>
+            <code class="endpoint">GET /api/v1/embed/movie/{tmdb_id}</code>
+            <pre class="request-code"><code>curl "https://SUA-API/api/v1/embed/movie/550"</code></pre>
+            <div class="guide-output">
+              <span>O JSON inclui <code>embed_url</code> e <code>iframe</code>.</span>
+              <button class="copy-guide" type="button" data-copy-example="fight-club">Copiar iframe</button>
             </div>
+            <pre class="iframe-code"><code data-snippet="fight-club"></code></pre>
           </article>
 
-          <article class="doc-card doc-card-safety">
-            <div class="doc-card-heading"><span class="doc-number">04</span><div><span class="section-kicker">SEGURANÇA</span><h2>O que é protegido</h2></div></div>
-            <ul class="safety-list">
-              <li>O player só abre em iframe.</li>
-              <li>Playback exige um token temporário escopado ao título e episódio.</li>
-              <li>A chave privada da API nunca é enviada ao navegador; <code>/v1/*</code> continua privada.</li>
-              <li>O limitador público e a allowlist de origem são configuráveis.</li>
-            </ul>
+          <article class="guide-card" id="serie">
+            <div class="guide-heading">
+              <img src="https://image.tmdb.org/t/p/w185/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">
+              <div><span class="guide-kicker">02 · SÉRIE</span><h2>Incorporar um episódio</h2><p>Informe temporada e episódio.</p></div>
+            </div>
+            <code class="endpoint">GET /api/v1/embed/series/{tmdb_id}</code>
+            <pre class="request-code"><code>curl "https://SUA-API/api/v1/embed/series/66732?season=1&amp;episode=1"</code></pre>
+            <div class="guide-output">
+              <span>Sem episódio, o player escolhe o primeiro disponível.</span>
+              <button class="copy-guide" type="button" data-copy-example="stranger-things">Copiar iframe</button>
+            </div>
+            <pre class="iframe-code"><code data-snippet="stranger-things"></code></pre>
           </article>
         </div>
 
-        <div class="docs-footer-card">
-          <div><span class="section-kicker">PRONTO PARA PUBLICAR</span><strong>Configure os segredos no servidor, não no HTML.</strong><small>No Render, o blueprint define health check, disco e segredos privados. Adicione <code>TMDB_API_KEY</code> ou <code>TMDB_BEARER</code> para resolver IMDb e buscar fontes alternativas por título.</small></div>
-          <button class="button button-secondary" type="button" data-open-tab="player">Voltar ao player <span aria-hidden="true">→</span></button>
-        </div>
-      </section>
-    </main>
+        <section class="tmdb-card" aria-labelledby="tmdb-title">
+          <div class="tmdb-copy">
+            <p class="eyebrow eyebrow-dark">METADADOS E ARTWORK</p>
+            <h2 id="tmdb-title">Use a API do TMDB</h2>
+            <p>Configure uma credencial no servidor para buscar título, pôster e banner e localizar fontes alternativas. Nunca exponha a chave no navegador.</p>
+            <pre class="request-code"><code>curl -H "Authorization: Bearer $TMDB_BEARER" \
+  "https://api.themoviedb.org/3/movie/550?language=pt-BR"</code></pre>
+            <p>A resposta fornece <code>poster_path</code> e <code>backdrop_path</code>. Monte a URL juntando o caminho à base de imagens e a um tamanho:</p>
+            <pre class="request-code"><code>https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg
+https://image.tmdb.org/t/p/w1280/rr7E0NoGKxvbkb89eR1GwfoYjpA.jpg</code></pre>
+            <p class="tmdb-env">No deploy, defina <code>TMDB_API_KEY</code> ou <code>TMDB_BEARER</code>.</p>
+          </div>
+          <div class="artwork-samples">
+            <figure class="artwork-backdrop">
+              <img src="https://image.tmdb.org/t/p/w1280/rr7E0NoGKxvbkb89eR1GwfoYjpA.jpg" alt="Banner de Clube da Luta via TMDB" loading="lazy" referrerpolicy="no-referrer">
+              <figcaption>Clube da Luta · backdrop TMDB</figcaption>
+            </figure>
+            <figure class="artwork-poster">
+              <img src="https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg" alt="Pôster de Stranger Things via TMDB" loading="lazy" referrerpolicy="no-referrer">
+              <figcaption>Stranger Things · poster TMDB</figcaption>
+            </figure>
+          </div>
+        </section>
 
-    <footer class="app-footer">
-      <span>© KDKL · PLAYER STUDIO</span>
-      <span>Use somente fontes e conteúdos que você tem autorização para acessar.</span>
-      <span class="footer-build">API pública <code>/api/v1</code></span>
-    </footer>
-  </div>
+        <section class="integration-note">
+          <div><span class="note-mark" aria-hidden="true">i</span><div><strong>Como funciona</strong><p>A resposta do endpoint já traz o HTML do iframe. Use o campo <code>iframe</code> ou copie a URL de <code>embed_url</code>. Se o playback retornar <code>503</code>, confira a ação indicada pela API e a disponibilidade das fontes.</p></div></div>
+          <a href="https://developer.themoviedb.org/docs/image-basics" target="_blank" rel="noreferrer">Guia de imagens do TMDB ↗</a>
+        </section>
+
+        <p class="tmdb-attribution">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. Use apenas conteúdos que você tem autorização para incorporar.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="/">KDKL <span>EMBED API</span></a>
+    <span>Use apenas fontes e conteúdos que você tem autorização para acessar.</span>
+    <span class="footer-version">API pública <code>/api/v1</code></span>
+  </footer>
 </body>
 </html>

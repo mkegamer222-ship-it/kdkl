@@ -5,8 +5,11 @@ from __future__ import annotations
 import shutil
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
+from .. import compat
 from ..provedores.fenix import ProvedorFenix
 from .fakes import config_teste
 
@@ -95,6 +98,18 @@ class TestFenixOffline(unittest.TestCase):
         ref = self.provedor.resolver_tmdb(603, "movie")
         self.assertEqual(ref.id, "tmdb:603")
         self.assertEqual(ref.provedor, "fenixflix")
+
+    def test_cliente_fenix_repete_erro_transitorio_de_tls_uma_vez(self):
+        modulo = compat.importar("fenixflix")
+        cliente = modulo.FenixClient(min_delay=0, retries=1, timeout=1)
+        falha = urllib.error.URLError("TLS/SSL connection closed (EOF)")
+        with (
+            mock.patch.object(modulo, "_request", side_effect=[falha, (200, {}, b"{}")]) as request,
+            mock.patch.object(modulo.time, "sleep"),
+        ):
+            status, headers, body = cliente._get("/meta/movie/tmdb:550.json")
+        self.assertEqual((status, headers, body), (200, {}, b"{}"))
+        self.assertEqual(request.call_count, 2)
 
     def test_saude(self):
         saude = self.provedor.saude()

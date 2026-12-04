@@ -10,7 +10,9 @@ import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+from unittest import mock
 
+from ..erros import ProvedorIndisponivel
 from ..servidor import ServidorAPI, _url_servidor
 from .test_fusao import BaseFusao
 
@@ -109,18 +111,23 @@ class TestServidor(BaseFusao):
             self.assertEqual(resposta.status, 200)
             self.assertIn("text/html", resposta.headers.get("Content-Type", ""))
             self.assertIn("frame-src 'self'", resposta.headers.get("Content-Security-Policy", ""))
-        self.assertIn('id="tab-player"', pagina)
-        self.assertIn('id="tab-docs"', pagina)
+        self.assertIn('id="panel-player"', pagina)
+        self.assertIn('id="panel-docs"', pagina)
         self.assertIn("Stranger Things", pagina)
         self.assertIn("Clube da Luta", pagina)
         self.assertIn("tmdb:tv:66732", pagina)
-        self.assertIn("tmdb:movie:550", pagina)
-        self.assertIn('id="player-frame"\n                        title="Player KDKL', pagina)
+        self.assertIn("TMDB 550", pagina)
+        self.assertIn('id="player-frame"', pagina)
         self.assertIn('data-example="fight-club"', pagina)
+        self.assertIn("image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", pagina)
+        self.assertIn("image.tmdb.org/t/p/w1280/rr7E0NoGKxvbkb89eR1GwfoYjpA.jpg", pagina)
+        self.assertIn("/api/v1/embed/movie/{tmdb_id}", pagina)
+        self.assertIn("/api/v1/embed/series/{tmdb_id}", pagina)
         with urllib.request.urlopen(self.url + "/assets/app.js", timeout=5) as resposta:
             script = resposta.read().decode("utf-8")
-        self.assertIn("encodeURIComponent(example.id)", script)
-        self.assertIn("playerFrame.src = embedPath(examples[selectedKey])", script)
+        self.assertIn("/embed/series/66732?season=1&episode=1", script)
+        self.assertIn("/embed/movie/550", script)
+        self.assertIn("function snippetFor(example", script)
 
         requisicao = urllib.request.Request(self.url + "/docs")
         with urllib.request.urlopen(requisicao, timeout=5) as resposta:
@@ -138,6 +145,47 @@ class TestServidor(BaseFusao):
                     self.assertIn(tipo, resposta.headers.get("Content-Type", ""))
                     self.assertGreater(len(resposta.read()), 100)
 
+    def test_embed_tem_endpoints_curto_para_filme_e_serie(self):
+        status, filme = self._get("/api/v1/embed/movie/550")
+        self.assertEqual(status, 200, filme)
+        self.assertEqual(filme["type"], "movie")
+        self.assertEqual(filme["embed_url"], self.url + "/embed/movie/550")
+        self.assertIn("<iframe", filme["iframe"])
+
+        status, serie = self._get("/api/v1/embed/series/66732?season=1&episode=1")
+        self.assertEqual(status, 200, serie)
+        self.assertEqual(serie["type"], "tv")
+        self.assertEqual(
+            serie["embed_url"],
+            self.url + "/embed/series/66732?season=1&episode=1",
+        )
+
+        identificador = urllib.parse.quote("tmdb:tv:66732", safe="")
+        for path, season, episode in (
+            ("/embed/movie/550", None, None),
+            ("/embed/series/66732?season=1&episode=1", 1, 1),
+            (f"/embed/{identificador}", None, None),
+        ):
+            request = urllib.request.Request(
+                self.url + path,
+                headers={"Sec-Fetch-Dest": "iframe"},
+            )
+            with urllib.request.urlopen(request, timeout=5) as response:
+                page = response.read().decode("utf-8")
+            match = re.search(r"window\.KDKL_PLAYER = (\{.*?\});", page)
+            self.assertIsNotNone(match, path)
+            config = json.loads(match.group(1))
+            if "series" in path or "tmdb%3Atv" in path:
+                self.assertEqual(config["type"], "tv")
+                self.assertEqual(config["season"], season)
+                self.assertEqual(config["episode"], episode)
+            else:
+                self.assertEqual(config["type"], "movie")
+
+        status, dados = self._get("/api/v1/embed/movie/550?type=tv")
+        self.assertEqual(status, 400, dados)
+        self.assertEqual(dados["erro"], "validacao")
+
     def test_api_lista_rotas(self):
         status, dados = self._get("/api")
         self.assertEqual(status, 200)
@@ -147,6 +195,8 @@ class TestServidor(BaseFusao):
         self.assertEqual(len(chaves), len(set(chaves)))
         self.assertIn("/v1/busca?q=termo", caminhos)
         self.assertIn("/api/v1/search?q=termo", caminhos)
+        self.assertIn("/api/v1/embed/movie/{tmdb_id}", caminhos)
+        self.assertIn("/api/v1/embed/series/{tmdb_id}?season=1&episode=1", caminhos)
 
     def test_api_publica_continua_aberta_e_api_privada_exige_chave(self):
         self.config.api_chave = "chave-privada"
@@ -195,6 +245,34 @@ class TestServidor(BaseFusao):
         self.assertEqual(status, 503, dados)
         self.assertEqual(dados["erro"], "servico_indisponivel")
         self.assertIn("fontes de reprodução", dados["mensagem"])
+        self.assertEqual(dados["diagnostico"], "fontes_indisponiveis")
+        self.assertTrue(dados["proxima_acao"])
+        self.assertTrue(dados["requisicao_id"])
+
+    def test_playback_503_orienta_configuracao_tmdb_sem_expor_detalhe(self):
+        request = urllib.request.Request(
+            self.url + "/embed/movie/550",
+            headers={"Sec-Fetch-Dest": "iframe"},
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            page = response.read().decode("utf-8")
+        match = re.search(r"window\.KDKL_PLAYER = (\{.*?\});", page)
+        self.assertIsNotNone(match)
+        player_config = json.loads(match.group(1))
+        identifier = urllib.parse.quote("tmdb:movie:550", safe="")
+        upstream_detail = "fontes sem vínculo; configure TMDB_API_KEY ou TMDB_BEARER; private-provider-secret"
+        failure = ProvedorIndisponivel("unificado", "sem faixa", detalhe=upstream_detail)
+
+        with mock.patch.object(self.registro.reproducao, "tocar", side_effect=failure):
+            status, dados = self._get(
+                f"/api/v1/playback/{identifier}?type=movie",
+                {"X-KDKL-Embed-Token": player_config["token"]},
+            )
+        self.assertEqual(status, 503, dados)
+        self.assertEqual(dados["diagnostico"], "metadados_necessarios")
+        self.assertIn("TMDB_API_KEY", dados["proxima_acao"])
+        self.assertNotIn("private-provider-secret", json.dumps(dados))
+        self.assertNotIn("detalhe", dados)
 
     def test_health_publico_e_rotas_de_liveness(self):
         for path in ("/api/v1/health", "/health/live", "/health/ready"):
