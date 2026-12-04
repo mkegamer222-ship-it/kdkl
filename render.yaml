@@ -21,6 +21,8 @@ services:
         value: "true"
       - key: KDKL_INCLUIR_EXEMPLOS
         value: "false"
+      - key: KDKL_PROVEDORES
+        value: "carnavalflicks,pipocatube,zapptv,fenixflix,fastcine,veyra"
       - key: KDKL_CHAVE
         generateValue: true
       - key: KDKL_EMBED_SECRET

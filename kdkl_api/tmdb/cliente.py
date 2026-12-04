@@ -85,7 +85,7 @@ class ClienteTMDB:
             return guardado
 
         parametros_busca = dict(parametros)
-        headers = {"Accept": "application/json", "User-Agent": "KDKL-API/2.2.0"}
+        headers = {"Accept": "application/json", "User-Agent": "KDKL-API/3.1.0"}
         if self.config.tmdb_token:
             headers["Authorization"] = f"Bearer {self.config.tmdb_token}"
         else:

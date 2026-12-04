@@ -7,6 +7,7 @@ class KdklError extends Error {
     this.status = opcoes.status ?? null;
     this.code = opcoes.code ?? null;
     this.details = opcoes.details ?? null;
+    this.requestId = opcoes.requestId ?? null;
   }
 }
 

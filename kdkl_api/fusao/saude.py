@@ -32,6 +32,7 @@ class Saude:
                 })
         return {
             "ok": bool(lista) and all(item.get("ok") for item in lista),
+            "escopo": "health do adaptador; não testa URLs de reprodução",
             "geradoEm": agora_iso(),
             "duracao_ms": round((time.perf_counter() - inicio) * 1000, 1),
             "provedores": lista,
@@ -43,7 +44,7 @@ class Saude:
         }
 
     def teste_reproducao(self, limite: int = 3) -> dict:
-        """Teste ponta a ponta: pega títulos com 2+ fontes e tenta tocar em cada uma."""
+        """Testa URLs de mídia reais com Range; disponibilidade do adaptador não basta."""
         inicio = time.perf_counter()
         try:
             limite_numero = max(1, min(int(limite), 20))
@@ -70,15 +71,39 @@ class Saude:
                     reproducao = self.registro.provedor(nome).reproduzir(
                         ref, temporada=temporada, episodio=episodio,
                     )
-                    resultados.append({
+                    recebidas = list(reproducao.faixas or [])
+                    candidatas = []
+                    for faixa in recebidas:
+                        item = faixa.para_dict()
+                        if self.registro.reproducao._faixa_web_valida(item):  # noqa: SLF001
+                            candidatas.append(item)
+                        if len(candidatas) >= 3:
+                            break
+                    if candidatas:
+                        self.registro.reproducao._verificar(candidatas)  # noqa: SLF001
+                    verificacoes = [
+                        dict(item.get("verificacao") or {})
+                        for item in candidatas
+                    ]
+                    reproduzivel = any(item.get("ok") is True for item in verificacoes)
+                    item_resultado = {
                         "tmdb_id": entrada["tmdb_id"],
                         "tipo": tipo,
                         "titulo": entrada.get("titulo"),
                         "provedor": nome,
-                        "ok": bool(reproducao.faixas),
-                        "faixas": len(reproducao.faixas),
-                        "qualidades": [f.qualidade for f in reproducao.faixas],
-                    })
+                        "ok": reproduzivel,
+                        "faixas": len(candidatas),
+                        "faixas_recebidas": len(recebidas),
+                        "qualidades": [faixa.qualidade for faixa in recebidas],
+                        "probe": "http-range",
+                        "verificacoes": verificacoes,
+                    }
+                    if not reproduzivel:
+                        item_resultado["erro"] = (
+                            "nenhuma faixa web-ready respondeu ao probe HTTP Range"
+                            if candidatas else "nenhuma faixa válida para reprodução web"
+                        )
+                    resultados.append(item_resultado)
                 except Exception as exc:  # noqa: BLE001
                     resultados.append({
                         "tmdb_id": entrada["tmdb_id"],
@@ -86,11 +111,15 @@ class Saude:
                         "titulo": entrada.get("titulo"),
                         "provedor": nome,
                         "ok": False,
+                        "faixas": 0,
+                        "probe": "http-range",
                         "erro": f"{type(exc).__name__}: {exc}",
                     })
         return {
             "total": len(resultados),
             "ok": sum(1 for item in resultados if item.get("ok")),
+            "probe": "http-range",
+            "geradoEm": agora_iso(),
             "resultados": resultados,
             "duracao_ms": round((time.perf_counter() - inicio) * 1000, 1),
         }

@@ -159,13 +159,22 @@ class KdklClient {
         try { dados = JSON.parse(texto); } catch { dados = { mensagem: texto }; }
       }
       if (!resposta.ok) {
-        const mensagem = dados && typeof dados === "object"
-          ? (dados.mensagem || dados.erro || "KDKL API respondeu HTTP " + resposta.status)
-          : "KDKL API respondeu HTTP " + resposta.status;
+        const corpo = dados && typeof dados === "object" ? dados : null;
+        const envelope = corpo && corpo.error && typeof corpo.error === "object" ? corpo.error : null;
+        const mensagem = envelope && envelope.message
+          ? envelope.message
+          : (corpo ? (corpo.mensagem || corpo.erro) : null)
+            || "KDKL API respondeu HTTP " + resposta.status;
+        const requestId = (envelope && envelope.request_id)
+          || (corpo && corpo.meta && corpo.meta.request_id)
+          || null;
         throw new KdklHttpError(String(mensagem), {
           status: resposta.status,
-          code: dados && typeof dados === "object" && dados.erro ? String(dados.erro) : null,
+          code: envelope && envelope.code
+            ? String(envelope.code)
+            : (corpo && corpo.erro ? String(corpo.erro) : null),
           details: dados,
+          requestId,
         });
       }
       return dados;
@@ -292,6 +301,66 @@ class KdklClient {
         verificar: opcoes.verificar,
       },
     });
+  }
+
+  // ---------------------------------------------------------- API pública v2
+  async saudeV2() {
+    return this.request("GET", "/v2/health");
+  }
+
+  async buscarV2(consulta, opcoes = {}) {
+    if (typeof consulta !== "string" || consulta.trim() === "") {
+      throw new KdklValidationError("informe a consulta da busca");
+    }
+    return this.request("GET", "/v2/search", {
+      query: {
+        q: consulta.trim(),
+        limit: opcoes.limit ?? opcoes.limite,
+        cursor: opcoes.cursor,
+        type: opcoes.type === undefined && opcoes.tipo === undefined
+          ? undefined
+          : exigirTipo(opcoes.type ?? opcoes.tipo),
+        include: opcoes.include,
+      },
+    });
+  }
+
+  async midiaV2(tmdbId, tipo = "movie", opcoes = {}) {
+    const id = exigirId(tmdbId);
+    const tipoNormalizado = exigirTipo(tipo);
+    return this.request("GET", "/v2/media/" + tipoNormalizado + "/" + id, {
+      query: { season: opcoes.season, include: opcoes.include },
+    });
+  }
+
+  async playbackV2(tmdbId, tipo = "movie", opcoes = {}) {
+    const id = exigirId(tmdbId);
+    const tipoNormalizado = exigirTipo(tipo);
+    return this.request("GET", "/v2/media/" + tipoNormalizado + "/" + id + "/playback", {
+      query: {
+        season: opcoes.season,
+        episode: opcoes.episode,
+        quality: opcoes.quality ?? opcoes.qualidade,
+        audio: validarAudio(opcoes.audio),
+      },
+    });
+  }
+
+  async resolverV2(tmdbId, tipo = "movie", opcoes = {}) {
+    const id = exigirId(tmdbId);
+    const tipoNormalizado = exigirTipo(tipo);
+    return this.request("GET", "/v2/resolve/" + tipoNormalizado + "/" + id, {
+      query: {
+        season: opcoes.season,
+        episode: opcoes.episode,
+        quality: opcoes.quality ?? opcoes.qualidade,
+        audio: validarAudio(opcoes.audio),
+      },
+    });
+  }
+
+  async openapiV2() {
+    return this.request("GET", "/v2/openapi.json");
   }
 
   // -------------------------------------------------------------- preferencias

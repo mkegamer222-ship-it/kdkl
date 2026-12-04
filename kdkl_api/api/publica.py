@@ -312,7 +312,10 @@ class APIPublica:
             limite_faixas=limite,
             verificar=verificar,
         )
-        candidatos = dados.get("servidores") or dados.get("faixas") or []
+        # A lista de servidores resumida traz só a melhor faixa de cada provedor.
+        # O player precisa receber todas as faixas já ranqueadas para poder tentar
+        # outro CDN/qualidade do mesmo provedor se a primeira URL falhar.
+        candidatos = dados.get("faixas") or dados.get("servidores") or []
         streams = []
         for indice, item in enumerate(candidatos):
             if not isinstance(item, dict):
@@ -340,6 +343,7 @@ class APIPublica:
                 "quality": item.get("qualidade"),
                 "audio": item.get("audio_rotulo") or item.get("audio") or "",
                 "media_type": item.get("midia") or self._inferir_tipo_midia(url),
+                "expires_at": item.get("expira_em"),
                 "subtitles": legendas,
             })
         if not streams:

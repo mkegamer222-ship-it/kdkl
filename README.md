@@ -40,7 +40,7 @@ A resposta inclui `embed_url` e um snippet HTML em `iframe`. Se preferir, use a 
   title="KDKL player"></iframe>
 ```
 
-Veja os exemplos completos, a API TMDB e artwork real em [`docs/api-publica.md`](docs/api-publica.md).
+Veja os exemplos completos, a API TMDB e artwork real em [`docs/api-publica.md`](docs/api-publica.md). Para integrações de busca, ficha, disponibilidade e reprodução, há também a API JSON v2 em `/v2/docs` e `/v2/openapi.json`.
 
 ## Configuração de produção
 
