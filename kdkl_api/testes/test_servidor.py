@@ -100,11 +100,49 @@ class TestServidor(BaseFusao):
         self.assertIn("preferencias", dados)
         self.assertEqual(dados["favoritos"]["itens"]["tmdb:movie:603"]["chave"], "tmdb:movie:603")
 
-    def test_raiz_lista_rotas(self):
-        status, dados = self._get("/")
+    def test_raiz_abre_studio_com_dois_embeds_de_exemplo(self):
+        requisicao = urllib.request.Request(self.url + "/")
+        with urllib.request.urlopen(requisicao, timeout=5) as resposta:
+            pagina = resposta.read().decode("utf-8")
+            self.assertEqual(resposta.status, 200)
+            self.assertIn("text/html", resposta.headers.get("Content-Type", ""))
+            self.assertIn("frame-src 'self'", resposta.headers.get("Content-Security-Policy", ""))
+        self.assertIn('id="tab-player"', pagina)
+        self.assertIn('id="tab-docs"', pagina)
+        self.assertIn("Stranger Things", pagina)
+        self.assertIn("Clube da Luta", pagina)
+        self.assertIn("tmdb:tv:66732", pagina)
+        self.assertIn("tmdb:movie:550", pagina)
+        self.assertIn('id="player-frame"\n                        title="Player KDKL', pagina)
+        self.assertIn('data-example="fight-club"', pagina)
+        with urllib.request.urlopen(self.url + "/assets/app.js", timeout=5) as resposta:
+            script = resposta.read().decode("utf-8")
+        self.assertIn("encodeURIComponent(example.id)", script)
+        self.assertIn("playerFrame.src = embedPath(examples[selectedKey])", script)
+
+        requisicao = urllib.request.Request(self.url + "/docs")
+        with urllib.request.urlopen(requisicao, timeout=5) as resposta:
+            self.assertIn("id=\"panel-docs\"", resposta.read().decode("utf-8"))
+
+    def test_assets_da_interface_sao_servidos(self):
+        for caminho, tipo in (
+            ("/assets/app.css", "text/css"),
+            ("/assets/app.js", "text/javascript"),
+        ):
+            with self.subTest(caminho=caminho):
+                requisicao = urllib.request.Request(self.url + caminho)
+                with urllib.request.urlopen(requisicao, timeout=5) as resposta:
+                    self.assertEqual(resposta.status, 200)
+                    self.assertIn(tipo, resposta.headers.get("Content-Type", ""))
+                    self.assertGreater(len(resposta.read()), 100)
+
+    def test_api_lista_rotas(self):
+        status, dados = self._get("/api")
         self.assertEqual(status, 200)
         self.assertEqual(dados["servico"], "kdkl-api")
         caminhos = {rota["caminho"] for rota in dados["rotas"]}
+        chaves = [(rota["metodo"], rota["caminho"]) for rota in dados["rotas"]]
+        self.assertEqual(len(chaves), len(set(chaves)))
         self.assertIn("/v1/busca?q=termo", caminhos)
         self.assertIn("/api/v1/search?q=termo", caminhos)
 
@@ -114,10 +152,13 @@ class TestServidor(BaseFusao):
         self.assertEqual(status, 200, dados)
         self.assertEqual(dados["ids"]["tmdb"], 603)
         self.assertNotIn("refs", dados)
+        with urllib.request.urlopen(self.url + "/", timeout=5) as resposta:
+            self.assertEqual(resposta.status, 200)
+            self.assertIn("text/html", resposta.headers.get("Content-Type", ""))
 
         status, dados = self._get("/v1/provedores")
         self.assertEqual(status, 401, dados)
-        status, dados = self._get("/", {})
+        status, dados = self._get("/api", {})
         self.assertEqual(status, 200, dados)
         self.assertTrue(dados["autenticacao_privada"])
         self.assertEqual(dados["rotas"], dados["rotas_publicas"])

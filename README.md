@@ -1,11 +1,12 @@
 # KDKL · API pública e player embed
 
-Backend Python para identificar conteúdo por **TMDB ou IMDb**, consultar os adaptadores privados por trás de uma fachada pública e reproduzir fontes no **player próprio dentro de iframe**. Inclui health checks e blueprint de deploy no Render.
+Backend Python com uma interface web responsiva de duas abas: **Player** (Stranger Things e Clube da Luta como exemplos com IDs TMDB reais) e **Documentação** simplificada. A API identifica conteúdo por TMDB/IMDb e consulta os adaptadores privados para reproduzir fontes no player próprio dentro de iframe.
 
 > Use somente fontes e conteúdos que você tem autorização para acessar. O projeto não hospeda mídia, não contorna DRM e não deve ser usado para burlar login, região ou direitos autorais.
 
 ## Em resumo
 
+- Interface em `/` com duas abas, seleção dos dois títulos de demonstração e snippet de iframe copiável; `/docs` abre a documentação e `/api` lista as rotas em JSON.
 - API pública de leitura em `/api/v1/*`; não expõe `KDKL_CHAVE` nem referências internas de provedores.
 - API privada existente em `/v1/*`, protegida por `KDKL_CHAVE` em produção.
 - IDs aceitos: `tmdb:movie:603`, `tmdb:tv:1622`, `imdb:tt0133093` ou `tt0133093`. IDs IMDb são resolvidos no servidor via TMDB.
@@ -87,7 +88,8 @@ O blueprint escolhe `starter` e um disco persistente para não perder dados loca
 ├── kdkl_api/
 │   ├── api/               # fachada pública, IDs, tokens e rate limit
 │   ├── fusao/             # busca, metadados, reprodução, saúde e histórico
-│   ├── player/            # HTML/CSS/JS e HLS.js local
+│   ├── player/            # player de reprodução e HLS.js local
+│   ├── ui/                # interface Player/Documentação
 │   ├── provedores/        # adaptadores do backend privado
 │   ├── tmdb/              # cliente TMDB e grafo canônico
 │   ├── testes/            # testes offline de domínio e HTTP

@@ -306,7 +306,7 @@ python -m kdkl_api servir --host 127.0.0.1 --porta 8787
 python -m kdkl_api servir --sincronizar --abrir
 ```
 
-Abra `http://127.0.0.1:8787/` para ver o índice de rotas. O servidor é `ThreadingHTTPServer`, com CORS `*`, respostas JSON e autenticação opcional. Cada resposta inclui `X-Request-ID`, e respostas acima de 1 KB são comprimidas com gzip quando o cliente envia `Accept-Encoding: gzip`.
+Abra `http://127.0.0.1:8787/` para usar a interface Player/Documentação; o índice JSON das rotas fica em `/api`. O servidor é `ThreadingHTTPServer`, com CORS `*` para respostas da API e autenticação opcional das rotas privadas. Respostas JSON incluem `X-Request-ID`, e corpos acima de 1 KB são comprimidos com gzip quando o cliente envia `Accept-Encoding: gzip`.
 
 ### Primeiro fluxo completo
 

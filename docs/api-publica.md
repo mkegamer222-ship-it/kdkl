@@ -1,6 +1,6 @@
 # API pública e player embed
 
-A fachada pública fica em `/api/v1`. Ela chama o registro privado dentro do mesmo processo; **não** envia `KDKL_CHAVE` ao navegador e não repassa as rotas administrativas `/v1`. A superfície pública é somente de leitura, tem limite de requisições e filtra IDs/referências internas dos provedores.
+A interface do serviço fica em `/` e tem as abas **Player** e **Documentação**; `/docs` abre o guia diretamente e `/api` mantém um índice JSON das rotas. A fachada pública fica em `/api/v1`. Ela chama o registro privado dentro do mesmo processo; **não** envia `KDKL_CHAVE` ao navegador e não repassa as rotas administrativas `/v1`. A superfície pública é somente de leitura, tem limite de requisições e filtra IDs/referências internas dos provedores.
 
 O player é do próprio projeto. O endpoint `/embed/...` foi feito para ser usado em um `<iframe>`; uma navegação direta retorna erro. O embed não falsifica a origem de terceiros nem contorna DRM, autenticação ou restrições dos serviços de origem.
 
@@ -11,6 +11,8 @@ O player é do próprio projeto. O endpoint `/embed/...` foi feito para ser usad
 | TMDB canônico | `tmdb:movie:603` / `tmdb:tv:1622` | Inclui o tipo no próprio identificador. |
 | TMDB numérico | `603?type=movie` | O tipo é obrigatório; IDs de filme e série não são intercambiáveis. |
 | IMDb | `imdb:tt0133093` ou `tt0133093` | Resolvido no servidor via TMDB. Precisa de `TMDB_API_KEY` ou `TMDB_BEARER`. |
+
+A interface abre no exemplo **Stranger Things** (`tmdb:tv:66732`, temporada 1, episódio 1) e permite alternar para **Clube da Luta** (`tmdb:movie:550`). São embeds reais: a API consulta as fontes disponíveis; a reprodução depende dos catálogos ativos.
 
 O parâmetro `type` aceita `movie`/`tv` (também `filme`/`série`). Se o tipo do identificador canônico conflitar com o parâmetro, a requisição é rejeitada.
 

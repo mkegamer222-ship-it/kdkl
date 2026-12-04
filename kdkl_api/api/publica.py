@@ -28,11 +28,15 @@ from .identificadores import MidiaResolvida, resolver_identificador
 from .limites import LimitadorJanela
 from .tokens import TokenEmbed
 
-_PLAYER_DIR = Path(__file__).resolve().parents[1] / "player"
+_PACKAGE_DIR = Path(__file__).resolve().parents[1]
+_PLAYER_DIR = _PACKAGE_DIR / "player"
+_UI_DIR = _PACKAGE_DIR / "ui"
 _ASSETS = {
-    "/assets/player.css": ("player.css", "text/css; charset=utf-8"),
-    "/assets/player.js": ("player.js", "text/javascript; charset=utf-8"),
-    "/assets/hls.min.js": ("hls.min.js", "text/javascript; charset=utf-8"),
+    "/assets/player.css": (_PLAYER_DIR / "player.css", "text/css; charset=utf-8"),
+    "/assets/player.js": (_PLAYER_DIR / "player.js", "text/javascript; charset=utf-8"),
+    "/assets/hls.min.js": (_PLAYER_DIR / "hls.min.js", "text/javascript; charset=utf-8"),
+    "/assets/app.css": (_UI_DIR / "app.css", "text/css; charset=utf-8"),
+    "/assets/app.js": (_UI_DIR / "app.js", "text/javascript; charset=utf-8"),
 }
 _HOST_RE = re.compile(r"^[A-Za-z0-9.:[\]-]{1,255}$")
 
@@ -196,7 +200,21 @@ class APIPublica:
         }
 
     # ------------------------------------------------------------------
-    # Embed creation and playback
+    # First-party interface, embed creation and playback
+    def renderizar_aplicacao(self) -> tuple[str, str]:
+        try:
+            pagina = (_UI_DIR / "index.html").read_text(encoding="utf-8")
+        except OSError as exc:
+            raise ErroConfiguracao("arquivos da interface web não foram encontrados") from exc
+        csp = (
+            "default-src 'self'; "
+            "script-src 'self'; style-src 'self'; "
+            "img-src 'self' data: https://image.tmdb.org; "
+            "connect-src 'self'; frame-src 'self'; "
+            "base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'"
+        )
+        return pagina, csp
+
     def criar_embed(
         self,
         identifier: str,
@@ -321,7 +339,8 @@ class APIPublica:
         destino = (headers.get("Sec-Fetch-Dest") or "").strip().lower()
         if destino != "iframe":
             raise ErroAcessoNegado("este player precisa ser carregado dentro de um iframe")
-        self._validar_origem_pai(headers.get("Referer") or "")
+        origem_propria = self._origem_requisicao(headers) if self._origens_embed else None
+        self._validar_origem_pai(headers.get("Referer") or "", origem_propria)
 
         media = self._resolver(identifier, query.get("type") or query.get("tipo"))
         temporada = self._parametro_inteiro(query, "season", "temporada", minimo=0)
@@ -365,11 +384,11 @@ class APIPublica:
         asset = _ASSETS.get(path)
         if not asset:
             return None
-        nome, content_type = asset
+        arquivo, content_type = asset
         try:
-            return (_PLAYER_DIR / nome).read_bytes(), content_type
+            return arquivo.read_bytes(), content_type
         except OSError as exc:
-            raise ErroConfiguracao(f"arquivo estático ausente: {nome}") from exc
+            raise ErroConfiguracao(f"arquivo estático ausente: {arquivo.name}") from exc
 
     def csp_erro(self) -> str:
         return (
@@ -496,18 +515,21 @@ class APIPublica:
             return "dash"
         return "mp4"
 
-    def _base_url(self, headers) -> str:
-        if self._base_url_configurada:
-            return self._base_url_configurada
+    def _origem_requisicao(self, headers) -> str:
         host = str(headers.get("Host") or "").strip()
         if not _HOST_RE.fullmatch(host):
-            raise ErroConfiguracao("não foi possível determinar a URL pública; configure KDKL_PUBLIC_BASE_URL")
+            raise ErroConfiguracao("não foi possível determinar a origem da requisição")
         proto = "http"
         if self.registro.config.trust_proxy:
             forwarded = str(headers.get("X-Forwarded-Proto") or "").split(",", 1)[0].strip().lower()
             if forwarded in {"http", "https"}:
                 proto = forwarded
-        return f"{proto}://{host}".rstrip("/")
+        return self._normalizar_origem(f"{proto}://{host}")
+
+    def _base_url(self, headers) -> str:
+        if self._base_url_configurada:
+            return self._base_url_configurada
+        return self._origem_requisicao(headers)
 
     @staticmethod
     def _normalizar_base_url(valor: str) -> str:
@@ -557,7 +579,7 @@ class APIPublica:
                 f"origem inválida em KDKL_EMBED_ALLOWED_ORIGINS: {valor}"
             ) from exc
 
-    def _validar_origem_pai(self, referer: str) -> None:
+    def _validar_origem_pai(self, referer: str, origem_propria: str | None = None) -> None:
         if not self._origens_embed:
             return
         if not referer or len(referer) > 4096:
@@ -575,7 +597,7 @@ class APIPublica:
             origem = f"{esquema}://{host}{porta}"
         except ValueError:
             origem = ""
-        if origem not in self._origens_embed:
+        if origem not in self._origens_embed and origem != origem_propria:
             raise ErroAcessoNegado("este domínio não está autorizado a incorporar o player")
 
     def _frame_ancestors(self) -> str:
